@@ -118,19 +118,6 @@ async function main() {
   sitemap += '    <changefreq>monthly</changefreq>\n';
   sitemap += '    <priority>0.5</priority>\n';
   sitemap += '  </url>\n';
-  sitemap += '  <url>\n';
-  sitemap += '    <loc>https://www.laempanadas.com.br/#cardapio</loc>\n';
-  sitemap += '    <lastmod>' + hoje + '</lastmod>\n';
-  sitemap += '    <changefreq>weekly</changefreq>\n';
-  sitemap += '    <priority>0.8</priority>\n';
-  sitemap += '  </url>\n';
-  sitemap += '  <url>\n';
-  sitemap += '    <loc>https://www.laempanadas.com.br/produtos</loc>\n';
-  sitemap += '    <lastmod>' + hoje + '</lastmod>\n';
-  sitemap += '    <changefreq>weekly</changefreq>\n';
-  sitemap += '    <priority>0.8</priority>\n';
-  sitemap += '  </url>\n';
-  
   for (const u of urls) {
     sitemap += '  <url>\n';
     sitemap += '    <loc>' + u.url + '</loc>\n';
@@ -147,7 +134,7 @@ async function main() {
   console.log('\nConcluído com sucesso!');
   console.log('   Produtos processados: ' + processados);
   console.log('   Erros: ' + erros);
-  console.log('   URLs no sitemap: ' + (urls.length + 6));
+  console.log('   URLs no sitemap: ' + (urls.length + 4));
   console.log('Sitemap salvo em: ' + SITEMAP_PATH);
 }
 

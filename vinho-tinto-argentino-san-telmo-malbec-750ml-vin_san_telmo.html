@@ -72,6 +72,9 @@
         "@id": "https://www.laempanadas.com.br/#restaurant",
         "name": "La Empanadas",
         "image": "https://www.laempanadas.com.br/assets/js/img/logo-la-empanadas.webp",
+        "logo": "https://www.laempanadas.com.br/assets/js/img/logo-la-empanadas.webp",
+        "hasMap": "https://share.google/RGJK7DMmQY44HEizt",
+        "sameAs": ["https://www.instagram.com/laempanadassaltenhas/"],
         "url": "https://www.laempanadas.com.br",
         "telephone": "+55-11-2669-0644",
         "priceRange": "$$",
@@ -96,15 +99,15 @@
         "openingHoursSpecification": [
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Sunday"],
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
             "opens": "18:00",
-            "closes": "23:00"
+            "closes": "22:00"
           },
           {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Friday", "Saturday"],
+            "dayOfWeek": ["Friday", "Saturday", "Sunday"],
             "opens": "18:00",
-            "closes": "23:30"
+            "closes": "23:00"
           }
         ],
         "areaServed": [
@@ -169,9 +172,9 @@
           </a>
           <div class="flex-1 hidden sm:block">
             <span class="text-lg font-bold text-gray-900 leading-none block">La Empanadas</span>
-            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 mt-1 w-fit">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
-              Aberto agora
+            <span data-status-funcionamento class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 mt-1 w-fit">
+              <span data-status-dot class="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
+              <span data-status-texto>Aberto agora</span>
             </span>
           </div>
         </div>
@@ -199,6 +202,11 @@
       <h1 id="produto-title" class="text-xl font-bold text-gray-900 mb-2">Vinho Tinto Argentino San Telmo Malbec 750ml</h1>
       <p class="text-sm text-gray-600 mb-4">Vinhos</p>
       <p class="text-base text-terracotta-600 font-bold">R$ 79,90</p>
+    </section>
+
+    <section class="mb-4 text-xs text-gray-600" aria-label="Horário de atendimento">
+      <p>Segunda a quinta: 18h às 22h</p>
+      <p>Sexta, sábado e domingo: 18h às 23h</p>
     </section>
 
     <!-- Imagem Principal -->
@@ -328,7 +336,7 @@
             <i data-lucide="message-circle" class="w-4 h-4 shrink-0 text-emerald-600 inline-block"></i>
             <span>WhatsApp: (11) 2669-0644</span>
           </a>
-          <a href="https://www.google.com/maps?q=R.+Marina,+474+-+Campestre,+Santo+Andr%C3%A9+-+SP+09070-510" target="_blank" rel="noopener noreferrer" class="text-xs text-gray-700 hover:text-terracotta-600 font-medium transition-colors flex items-center gap-2">
+          <a href="https://share.google/RGJK7DMmQY44HEizt" target="_blank" rel="noopener noreferrer" class="text-xs text-gray-700 hover:text-terracotta-600 font-medium transition-colors flex items-center gap-2">
             <i data-lucide="map-pin" class="w-4 h-4 shrink-0 text-orange-700 inline-block"></i>
             <span>R. Marina, 474 - Santo André</span>
           </a>
@@ -341,7 +349,7 @@
         </h2>
         <p class="text-xs text-gray-800 font-semibold">R. Marina, 474 - Campestre, Santo André - SP</p>
         <p class="text-[11px] text-gray-500 mt-0.5">CEP 09070-510 • Retirada e Delivery rápido</p>
-        <a href="https://www.google.com/maps?q=R.+Marina,+474+-+Campestre,+Santo+Andr%C3%A9+-+SP+09070-510" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center mt-3 w-full py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-bold shadow-sm transition-all text-center" style="background-color: #c2410c;">Ver no Google Maps</a>
+        <a href="https://share.google/RGJK7DMmQY44HEizt" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center mt-3 w-full py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-bold shadow-sm transition-all text-center" style="background-color: #c2410c;">Ver no Google Maps</a>
       </section>
     </div>
     <div class="border-t border-orange-200/60 py-4" style="background-color: #FAEDE1;">
