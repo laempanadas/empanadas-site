@@ -211,7 +211,7 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-4 pb-12 flex-grow w-full" role="main">
     <div class="max-w-2xl mx-auto">
-    <section class="mb-4 text-center" aria-labelledby="sobre-title">
+    <section id="sobre" class="mb-4 text-center" aria-labelledby="sobre-title">
       <h2 id="sobre-title" class="text-sm font-bold text-gray-900">Empanadas argentinas assadas diariamente</h2>
       <p class="text-xs text-gray-600 mt-1">Escolha seus sabores, monte seu pedido e finalize pelo WhatsApp.</p>
     </section>
@@ -264,7 +264,7 @@
       <div id="cardapio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 scroll-mt-36" aria-live="polite">
 
         <!-- Empanadas Doces -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="doce">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-empanadas-doces" data-categoria="doce">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
             <img src="assets/js/img/empanada_romeu.webp" alt="Empanada Romeu e Julieta" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
           </figure>
@@ -280,7 +280,7 @@
         </article>
 
         <!-- Empanadas Salgadas -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-empanadas-salgadas" data-categoria="salgada">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_queijo.webp" alt="Empanada de Queijo, Tomate, Manjericão e Orégano" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
           <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Queijo, Tomate, Manjericão e Orégano</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Leveza do estilo caprese com queijo, tomates frescos picados e manjericão aromático.</p></div><div class="flex items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-queijo-tomate" data-item-id="emp_queijo_tomate"><button data-action="add" data-id="emp_queijo_tomate" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95">Adicionar</button></div></div></div>
         </article>
@@ -331,7 +331,7 @@
         </article>
 
         <!-- Combos -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="combo">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-combos" data-categoria="combo">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_combo_coca_600ml.webp" alt="Combo Coca-Cola" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
           <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo Coca-Cola</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Contém 4 Empanadas à sua escolha + 1 Refrigerante Coca-Cola de 600ml.</p></div><div class="flex items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 62.90</span><div class="flex items-center gap-2" id="controls-combo-coca" data-item-id="combo_coca"><button data-action="add" data-id="combo_coca" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95">Adicionar</button></div></div></div>
         </article>
@@ -383,7 +383,7 @@
         </article>
 
         <!-- Bebidas -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-bebidas" data-categoria="bebida">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
             <img src="assets/js/img/coca_cola_350ml.webp" alt="Coca-Cola Original 350ml" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
           </figure>
@@ -492,7 +492,7 @@
         </article>
 
         <!-- Vinhos -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="vinho">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-vinhos" data-categoria="vinho">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho La Plata Branco Argentino 750ml" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
           <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Vinho La Plata Branco Argentino 750ml</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Vinho argentino branco jovem e refrescante, ideal para empanadas vegetarianas.</p></div><div class="flex items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 55.90</span><div class="flex items-center gap-2" id="controls-vin-la-plata" data-item-id="vin_la_plata"><button data-action="add" data-id="vin_la_plata" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95">Adicionar</button></div></div></div>
         </article>
@@ -584,7 +584,7 @@
   </div>
 
  <!-- Footer -->
-  <footer class="mt-auto bg-[#FDFBF7] border-t border-stone-200 text-stone-600" aria-labelledby="footer-title">
+  <footer id="contato" class="mt-auto bg-[#FDFBF7] border-t border-stone-200 text-stone-600" aria-labelledby="footer-title">
     <h2 id="footer-title" class="sr-only">Informações da La Empanadas</h2>
 
     <div class="max-w-7xl mx-auto px-4 py-12 md:py-14 grid gap-10 md:grid-cols-3 md:gap-12">

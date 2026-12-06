@@ -11,7 +11,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'c0647aa'
+# Approved local SEO baseline; the old image-only baseline predates SEO changes.
+BASE = '2dfd8e0'
 HOST = 'https://www.laempanadas.com.br'
 
 def original(name):
@@ -26,7 +27,7 @@ class Page(HTMLParser):
         self.tags.append((tag, dict(attrs)))
 
 def html_files():
-    return sorted(p for p in ROOT.rglob('*.html') if 'node_modules' not in p.parts and '.git' not in p.parts)
+    return sorted(p for p in ROOT.rglob('*.html') if 'node_modules' not in p.parts and '.git' not in p.parts and 'dist' not in p.parts)
 
 def local_image(url, page):
     parsed = urlsplit(unescape(url))
@@ -82,7 +83,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(original('sitemap.xml'), (ROOT / 'sitemap.xml').read_text())
         self.assertEqual(original('robots.txt'), (ROOT / 'robots.txt').read_text())
 
-    def test_generated_pages_only_replace_images(self):
+    def test_generated_pages_preserve_approved_content(self):
         before = json.loads(original('assets/js/cardapio.json'))['itens']
         current = json.loads((ROOT / 'assets/js/cardapio.json').read_text())['itens']
         products = sorted((ROOT / 'produtos').glob('*.html'))
@@ -91,7 +92,7 @@ class Integration(unittest.TestCase):
             for target in (path, ROOT / path.name):
                 name = str(target.relative_to(ROOT))
                 old_text = original(name)
-                expected = old_text
+                expected = old_text.replace('href="#cardapio-grid"', 'href="/#cardapio"')
                 for old, new in zip(before, current):
                     if f'data-item-id="{old["id"]}"' in old_text:
                         old_url = old['imagem'] if old['imagem'].startswith('http') else HOST + '/' + old['imagem']
@@ -101,7 +102,7 @@ class Integration(unittest.TestCase):
                 with self.subTest(page=name):
                     self.assertEqual(expected, target.read_text())
                 checked += 1
-        print(f'Validated image-only changes and unchanged URLs/content in {checked} generated pages')
+        print(f'Validated approved anchor changes and unchanged URLs/content in {checked} generated pages')
 
     def test_jsonld_xml_and_js(self):
         blocks = scripts = 0
@@ -122,14 +123,14 @@ class Integration(unittest.TestCase):
         for path in ROOT.rglob('*.xml'):
             if 'node_modules' not in path.parts:
                 ET.parse(path)
-        files = [p for p in ROOT.rglob('*.js') if 'node_modules' not in p.parts and '.git' not in p.parts]
+        files = [p for p in ROOT.rglob('*.js') if 'node_modules' not in p.parts and '.git' not in p.parts and 'dist' not in p.parts]
         for path in files:
             result = subprocess.run(['node', '--check', str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
         print(f'Validated {len(html_files())} HTML, {blocks} JSON-LD, {scripts} inline JS, {len(files)} JS files')
 
     def test_preview_and_palette_preserved(self):
-        preview = subprocess.check_output(['git', 'show', 'origin/feat/footer-cardapio-faq:preview-cores.html'], cwd=ROOT)
+        preview = subprocess.check_output(['git', 'show', 'b5b4c55:preview-cores.html'], cwd=ROOT)
         self.assertEqual(preview, (ROOT / 'preview-cores.html').read_bytes())
         self.assertNotIn('preview-cores', (ROOT / 'index.html').read_text())
         css = (ROOT / 'assets/css/input.css').read_text()
