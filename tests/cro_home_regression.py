@@ -39,6 +39,47 @@ class HomeCRO(unittest.TestCase):
         original = subprocess.check_output(['git', 'show', f'{BASE}:assets/js/cardapio.json'], cwd=ROOT)
         self.assertEqual(original, (ROOT / 'assets/js/cardapio.json').read_bytes())
 
+    def test_category_and_card_contract(self):
+        catalog = json.loads((ROOT / 'assets/js/cardapio.json').read_text())
+        tags = Page(self.html).tags
+        filters = [a for tag, a in tags if 'data-categoria-filtro' in a]
+        self.assertCountEqual([a['data-categoria-filtro'] for a in filters],
+                              ['todos'] + [c['id'] for c in catalog['categorias']])
+        for button in filters:
+            self.assertEqual(button['aria-pressed'], 'true' if button['data-categoria-filtro'] == 'todos' else 'false')
+        nav = next(a for tag, a in tags if a.get('id') == 'categorias-container')
+        self.assertEqual(nav['aria-label'], 'Categorias do cardápio')
+        self.assertIn('overflow-x-auto', nav['class'])
+        sections = {'salgada': 'cardapio-empanadas-salgadas', 'doce': 'cardapio-empanadas-doces',
+                    'combo': 'cardapio-combos', 'bebida': 'cardapio-bebidas', 'vinho': 'cardapio-vinhos'}
+        for category, section in sections.items():
+            self.assertEqual(sum(a.get('id') == section and a.get('data-categoria') == category for _, a in tags), 1)
+        cards = re.findall(r'<article\b[^>]*data-categoria="[^"]+".*?</article>', self.html, re.S)
+        products = {p['id']: p for p in catalog['itens']}
+        seen = []
+        for card in cards:
+            card_tags = Page(card).tags
+            buttons = [a for tag, a in card_tags if tag == 'button' and a.get('data-action') == 'add']
+            self.assertEqual(len(buttons), 1)
+            sku = buttons[0]['data-id']
+            seen.append(sku)
+            self.assertEqual(card_tags[0][1]['data-categoria'], products[sku]['categoriaId'])
+            self.assertIn(f'R$ {products[sku]["preco"]:.2f}', card)
+            figure = next(a for tag, a in card_tags if tag == 'figure')
+            self.assertIn('w-24', figure['class'].split(), 'Mobile images must leave room for combo controls at 320px')
+            price_row = next(a for tag, a in card_tags if 'mt-auto' in a.get('class', '').split())
+            self.assertIn('flex-wrap', price_row['class'].split(), 'Price and add controls must wrap on narrow cards')
+            self.assertRegex(card, r'<h3\b[^>]*>[^<]+</h3>')
+            self.assertRegex(card, r'<p\b[^>]*>[^<]+</p>')
+        self.assertCountEqual(seen, products)
+
+    def test_combos_lead_menu_without_hiding_other_categories(self):
+        categories = [a['data-categoria'] for tag, a in Page(self.html).tags if tag == 'article' and 'data-categoria' in a]
+        combo_count = categories.count('combo')
+        self.assertGreater(combo_count, 0)
+        self.assertEqual(categories[:combo_count], ['combo'] * combo_count,
+                         'Combos should be discoverable first, in DOM and visual order')
+
     def test_first_block_has_clear_ordering_action(self):
         hero = re.search(r'<section id="sobre".*?</section>', self.html, re.S).group()
         self.assertIn('Empanadas argentinas assadas', hero)
