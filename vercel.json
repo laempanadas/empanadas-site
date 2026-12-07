@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "routes": [
+    { "src": "^/(cardapio|produtos)/?$", "dest": "/api/legacy-redirect?__legacy=cardapio", "methods": ["GET", "HEAD"] },
+    { "src": "^/sobre/?$", "dest": "/api/legacy-redirect?__legacy=sobre", "methods": ["GET", "HEAD"] },
+    { "src": "^/contato/?$", "dest": "/api/legacy-redirect?__legacy=contato", "methods": ["GET", "HEAD"] },
+    { "src": "^/(privacidade|politica)/?$", "dest": "/api/legacy-redirect?__legacy=politica", "methods": ["GET", "HEAD"] },
+    { "src": "^/termos/?$", "dest": "/api/legacy-redirect?__legacy=termos", "methods": ["GET", "HEAD"] },
+    { "src": "^/exclusao/?$", "dest": "/api/legacy-redirect?__legacy=exclusao", "methods": ["GET", "HEAD"] },
+    { "handle": "filesystem" },
+    { "src": "^/(api|assets)/.*$", "status": 404 },
+    { "src": "^/.*$", "dest": "/api/legacy-redirect", "methods": ["GET", "HEAD"] }
+  ]
+}

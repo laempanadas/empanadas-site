@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="msvalidate.01" content="F9639AAAB6CB8D0F42E52A7089ACC199">
 
-  <title>La Empanadas | Empanadas Argentinas em Delivery</title>
+  <title>La Empanadas | Empanadas Argentinas em Santo André</title>
   <meta name="description" content="La Empanadas oferece empanadas argentinas assadas diariamente, com pedido rápido via WhatsApp, retirada ou delivery em Santo André.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://www.laempanadas.com.br/">
@@ -29,14 +29,14 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="La Empanadas">
-  <meta property="og:title" content="La Empanadas | Empanadas Argentinas em Delivery">
+  <meta property="og:title" content="La Empanadas | Empanadas Argentinas em Santo André">
   <meta property="og:description" content="Empanadas argentinas assadas diariamente. Faça seu pedido rápido via WhatsApp.">
   <meta property="og:url" content="https://www.laempanadas.com.br/">
   <meta property="og:image" content="https://www.laempanadas.com.br/assets/js/img/logo-la-empanadas.webp">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="La Empanadas | Empanadas Argentinas em Delivery">
+  <meta name="twitter:title" content="La Empanadas | Empanadas Argentinas em Santo André">
   <meta name="twitter:description" content="Empanadas argentinas assadas diariamente. Pedido rápido via WhatsApp.">
   <meta name="twitter:image" content="https://www.laempanadas.com.br/assets/js/img/logo-la-empanadas.webp">
 
@@ -65,6 +65,10 @@
   {
     "@context": "https://schema.org",
     "@type": "Restaurant",
+    "@id": "https://www.laempanadas.com.br/#restaurant",
+    "image": "https://www.laempanadas.com.br/assets/js/img/logo-la-empanadas.webp",
+    "logo": "https://www.laempanadas.com.br/assets/js/img/logo-la-empanadas.webp",
+    "sameAs": ["https://www.instagram.com/laempanadassaltenhas/"],
     "name": "La Empanadas",
     "url": "https://www.laempanadas.com.br/",
     "description": "Delivery de empanadas argentinas assadas diariamente com pedido rápido via WhatsApp.",
@@ -94,11 +98,8 @@
         "closes": "23:00"
       }
     ],
-    "hasMap": "https://www.google.com/maps?q=R.+Marina,+474+-+Campestre,+Santo+Andr%C3%A9+-+SP+09070-510",
-    "hasMenu": {
-      "@type": "Menu",
-      "name": "Cardápio La Empanadas"
-    }
+    "hasMap": "https://share.google/RGJK7DMmQY44HEizt",
+    "hasMenu": "https://www.laempanadas.com.br/#cardapio"
   }
   </script>
 
@@ -210,7 +211,7 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-4 pb-12 flex-grow w-full" role="main">
     <div class="max-w-2xl mx-auto">
-    <section class="mb-4 text-center" aria-labelledby="sobre-title">
+    <section id="sobre" class="mb-4 text-center" aria-labelledby="sobre-title">
       <h2 id="sobre-title" class="text-sm font-bold text-gray-900">Empanadas argentinas assadas diariamente</h2>
       <p class="text-xs text-gray-600 mt-1">Escolha seus sabores, monte seu pedido e finalize pelo WhatsApp.</p>
     </section>
@@ -263,7 +264,7 @@
       <div id="cardapio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 scroll-mt-36" aria-live="polite">
 
         <!-- Empanadas Doces -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="doce">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-empanadas-doces" data-categoria="doce">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
             <img src="assets/js/img/empanada_romeu.webp" alt="Empanada Romeu e Julieta" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
           </figure>
@@ -279,7 +280,7 @@
         </article>
 
         <!-- Empanadas Salgadas -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-empanadas-salgadas" data-categoria="salgada">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_queijo.webp" alt="Empanada de Queijo, Tomate, Manjericão e Orégano" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
           <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Queijo, Tomate, Manjericão e Orégano</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Leveza do estilo caprese com queijo, tomates frescos picados e manjericão aromático.</p></div><div class="flex items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-queijo-tomate" data-item-id="emp_queijo_tomate"><button data-action="add" data-id="emp_queijo_tomate" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95">Adicionar</button></div></div></div>
         </article>
@@ -330,7 +331,7 @@
         </article>
 
         <!-- Combos -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="combo">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-combos" data-categoria="combo">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_combo_coca_600ml.webp" alt="Combo Coca-Cola" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
           <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo Coca-Cola</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Contém 4 Empanadas à sua escolha + 1 Refrigerante Coca-Cola de 600ml.</p></div><div class="flex items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 62.90</span><div class="flex items-center gap-2" id="controls-combo-coca" data-item-id="combo_coca"><button data-action="add" data-id="combo_coca" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95">Adicionar</button></div></div></div>
         </article>
@@ -382,7 +383,7 @@
         </article>
 
         <!-- Bebidas -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-bebidas" data-categoria="bebida">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
             <img src="assets/js/img/coca_cola_350ml.webp" alt="Coca-Cola Original 350ml" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
           </figure>
@@ -491,7 +492,7 @@
         </article>
 
         <!-- Vinhos -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="vinho">
+        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-vinhos" data-categoria="vinho">
           <figure class="relative shrink-0 w-32 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho La Plata Branco Argentino 750ml" width="400" height="300" class="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
           <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Vinho La Plata Branco Argentino 750ml</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Vinho argentino branco jovem e refrescante, ideal para empanadas vegetarianas.</p></div><div class="flex items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 55.90</span><div class="flex items-center gap-2" id="controls-vin-la-plata" data-item-id="vin_la_plata"><button data-action="add" data-id="vin_la_plata" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95">Adicionar</button></div></div></div>
         </article>
@@ -583,7 +584,7 @@
   </div>
 
  <!-- Footer -->
-  <footer class="mt-auto bg-[#FDFBF7] border-t border-stone-200 text-stone-600" aria-labelledby="footer-title">
+  <footer id="contato" class="mt-auto bg-[#FDFBF7] border-t border-stone-200 text-stone-600" aria-labelledby="footer-title">
     <h2 id="footer-title" class="sr-only">Informações da La Empanadas</h2>
 
     <div class="max-w-7xl mx-auto px-4 py-12 md:py-14 grid gap-10 md:grid-cols-3 md:gap-12">

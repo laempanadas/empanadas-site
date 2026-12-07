@@ -1,5 +1,5 @@
 const NUMERO_WHATSAPP = "551126690644";
-const IMAGEM_FALLBACK = "assets/js/img/placeholder-produto.svg";
+const IMAGEM_FALLBACK = "/assets/js/img/placeholder-produto.svg";
 
 // Horário de funcionamento por dia da semana (0 = domingo), em horas de Brasília
 const HORARIOS_FUNCIONAMENTO = {
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 async function carregarCardapio() {
   try {
-    const response = await fetch("assets/js/cardapio.json");
+    const response = await fetch("/assets/js/cardapio.json");
 
     if (!response.ok) {
       throw new Error(`Falha ao carregar cardápio: ${response.status}`);
@@ -70,7 +70,7 @@ function configurarEventosDelegados() {
     });
   }
 
-  const cardapioGrid = document.getElementById("cardapio-grid");
+  const cardapioGrid = document.getElementById("cardapio-grid") || document.querySelector("main");
 
   if (cardapioGrid) {
     cardapioGrid.addEventListener("click", (event) => {
