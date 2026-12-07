@@ -197,38 +197,37 @@
           </button>
         </div>
       </header>
-
-      <nav id="categorias-container" class="flex flex-row flex-nowrap gap-2 overflow-x-auto pb-3 pt-1 px-4 scrollbar-none bg-white scroll-smooth min-h-[45px]" aria-label="Categorias do cardápio">
-        <button data-categoria-filtro="todos" aria-pressed="true" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-terracotta-500 text-white shadow-sm">Todas</button>
-        <button data-categoria-filtro="salgada" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Empanadas Salgadas</button>
-        <button data-categoria-filtro="doce" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Empanadas Doces</button>
-        <button data-categoria-filtro="combo" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Combos</button>
-        <button data-categoria-filtro="bebida" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Bebidas</button>
-        <button data-categoria-filtro="vinho" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Vinhos</button>
-      </nav>
     </div>
   </div>
 
   <main class="max-w-7xl mx-auto px-4 pt-4 pb-12 flex-grow w-full" role="main">
-    <div class="max-w-2xl mx-auto">
-    <section id="sobre" class="mb-4 text-center" aria-labelledby="sobre-title">
-      <h2 id="sobre-title" class="text-sm font-bold text-gray-900">Empanadas argentinas assadas diariamente</h2>
-      <p class="text-xs text-gray-600 mt-1">Escolha seus sabores, monte seu pedido e finalize pelo WhatsApp.</p>
-    </section>
-
-    <section class="mb-4 p-3 rounded-2xl bg-white border border-orange-100 shadow-sm" aria-labelledby="horario-title">
-      <h2 id="horario-title" class="text-xs font-bold uppercase tracking-wide text-gray-700">Horário de atendimento</h2>
-      <div class="mt-2 text-xs text-gray-600 leading-relaxed">
+    <div class="home-opening">
+    <section id="sobre" class="home-intro" aria-labelledby="sobre-title">
+      <h2 id="sobre-title">Empanadas argentinas assadas diariamente</h2>
+      <p class="home-support">Escolha seus sabores e finalize seu pedido pelo WhatsApp.</p>
+      <p class="home-location">Delivery e retirada em Santo André</p>
+      <div class="home-actions" aria-label="Ações rápidas">
+        <a href="#cardapio-grid" class="btn bg-terracotta-500 text-white border-none rounded-xl">Ver cardápio</a>
+        <a href="https://api.whatsapp.com/send?phone=551126690644&text=Ol%C3%A1%2C%20quero%20fazer%20um%20pedido%20na%20La%20Empanadas." target="_blank" rel="noopener noreferrer" class="home-whatsapp">Pedir no WhatsApp</a>
+      </div>
+      <div id="horario-title" class="home-hours" aria-label="Horário de atendimento">
         <p>Segunda a quinta: 18h às 22h</p>
         <p>Sexta, sábado e domingo: 18h às 23h</p>
       </div>
     </section>
-
-    <section class="mb-4 flex flex-col gap-2" aria-label="Ações rápidas">
-      <a href="#cardapio-grid" class="btn btn-sm bg-terracotta-500 hover:bg-terracotta-600 text-white border-none rounded-xl">Ver cardápio</a>
-      <a href="https://api.whatsapp.com/send?phone=551126690644&text=Ol%C3%A1%2C%20quero%20fazer%20um%20pedido%20na%20La%20Empanadas." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline border-terracotta-500 text-terracotta-600 rounded-xl">Pedir no WhatsApp</a>
-    </section>
-
+    <article id="home-offer" class="home-offer" data-produto-id="combo_quatro_ovomaltine" aria-labelledby="home-offer-title">
+      <img data-oferta-imagem src="assets/js/img/COMBO_4_OVOMALTINE.webp" alt="Combo 4 Empanadas + Tortinha de Ovomaltine" width="448" height="176" fetchpriority="high" decoding="async">
+      <div class="home-offer-content">
+        <h2 id="home-offer-title" data-oferta-nome>Combo 4 Empanadas + Tortinha de Ovomaltine</h2>
+        <p data-oferta-descricao></p>
+        <div class="home-offer-action">
+          <strong data-oferta-preco></strong>
+          <a href="#cardapio-grid">Ver combo no cardápio</a>
+        </div>
+      </div>
+    </article>
+    </div>
+    <div class="max-w-2xl mx-auto">
     <section id="carousel-track" class="carousel w-full rounded-2xl h-44 md:h-64 shadow-md mb-8 relative overflow-hidden" aria-label="Promoções">
       <div id="slide1" class="carousel-item relative w-full h-full">
         <img src="assets/js/img/COMBO_4_OVOMALTINE.webp" width="448" height="176" class="w-full h-full object-cover brightness-[0.7]" alt="Combo 4 Empanadas mais Tortinha de Ovomaltine" fetchpriority="high" decoding="async">
@@ -257,6 +256,15 @@
       </div>
     </section>
     </div>
+
+      <nav id="categorias-container" class="flex flex-row flex-nowrap gap-2 overflow-x-auto pb-3 pt-1 px-4 scrollbar-none bg-white scroll-smooth min-h-[45px]" aria-label="Categorias do cardápio">
+        <button data-categoria-filtro="todos" aria-pressed="true" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-terracotta-500 text-white shadow-sm">Todas</button>
+        <button data-categoria-filtro="salgada" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Empanadas Salgadas</button>
+        <button data-categoria-filtro="doce" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Empanadas Doces</button>
+        <button data-categoria-filtro="combo" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Combos</button>
+        <button data-categoria-filtro="bebida" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Bebidas</button>
+        <button data-categoria-filtro="vinho" aria-pressed="false" class="btn btn-sm rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Vinhos</button>
+      </nav>
 
     <section id="cardapio" class="scroll-mt-36" aria-labelledby="cardapio-title">
       <h2 id="cardapio-title" class="text-xl md:text-2xl font-bold text-gray-900 mb-4 md:mb-6">Cardápio</h2>

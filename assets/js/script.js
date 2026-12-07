@@ -154,6 +154,7 @@ async function carregarCardapio() {
     }
 
     cardapioOriginal = await response.json();
+    atualizarOfertaHome();
   } catch (error) {
     console.error("Erro de carregamento do cardápio:", error);
 
@@ -166,6 +167,19 @@ async function carregarCardapio() {
       });
     }
   }
+}
+
+// A vitrine reaproveita o catálogo já carregado, sem uma segunda fonte de preço.
+function atualizarOfertaHome() {
+  const oferta = document.getElementById("home-offer");
+  if (!oferta) return;
+  const item = cardapioOriginal.itens.find((produto) => produto.id === oferta.dataset.produtoId);
+  if (!item) return;
+  oferta.querySelector("[data-oferta-nome]").textContent = item.nome;
+  oferta.querySelector("[data-oferta-descricao]").textContent = item.descricao;
+  oferta.querySelector("[data-oferta-imagem]").src = item.imagem;
+  oferta.querySelector("[data-oferta-imagem]").alt = item.nome;
+  oferta.querySelector("[data-oferta-preco]").textContent = item.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function configurarEventosDelegados() {

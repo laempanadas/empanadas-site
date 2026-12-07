@@ -85,6 +85,30 @@ footer [data-status-texto] { color: inherit; }
 :where(a, button, summary):focus-visible { outline: 2px solid var(--primaria); outline-offset: 3px; }
 footer :where(a, button):focus-visible, #bottom-bar button:focus-visible { outline-color: white; }
 
+/* A abertura dá espaço à comida e mantém a decisão de pedido primeiro. */
+.home-opening { display: grid; gap: 24px; padding: 8px 0 28px; align-items: center; }
+.home-intro h2 { font-size: clamp(1.65rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.18; letter-spacing: -.035em; max-width: 19ch; }
+.home-support { font-size: .9rem; line-height: 1.55; margin-top: 12px; max-width: 38ch; }
+.home-location { font-size: .8rem; font-weight: 600; margin-top: 12px; color: var(--preco); }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 16px; }
+.home-actions .btn { min-height: 48px; padding-inline: 24px; }
+.home-whatsapp { display: inline-flex; align-items: center; min-height: 44px; color: #166534; font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.home-hours { font-size: .7rem; line-height: 1.6; margin-top: 12px; color: #57534e; }
+.home-offer { background: var(--card); border-radius: 18px; overflow: hidden; border: 1px solid var(--borda); }
+.home-offer > img { width: 100%; aspect-ratio: 448 / 176; object-fit: cover; }
+.home-offer-content { padding: 16px; }
+.home-offer h2 { font-size: 1.05rem; line-height: 1.35; font-weight: 700; }
+.home-offer p { font-size: .75rem; line-height: 1.5; margin-top: 8px; color: #57534e; }
+.home-offer p:empty { display: none; }
+.home-offer-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
+.home-offer strong { color: var(--preco); font-size: 1.25rem; }
+.home-offer a { display: inline-flex; align-items: center; min-height: 44px; font-size: .75rem; font-weight: 600; color: var(--preco); text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 768px) {
+  .home-opening { grid-template-columns: 1fr 1fr; gap: 48px; padding-block: 28px 40px; }
+  .home-offer-content { padding: 20px; }
+  .home-offer h2 { font-size: 1.25rem; }
+}
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
