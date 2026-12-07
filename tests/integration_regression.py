@@ -18,6 +18,9 @@ HOST = 'https://www.laempanadas.com.br'
 def original(name):
     return subprocess.check_output(['git', 'show', f'{BASE}:{name}'], cwd=ROOT, text=True)
 
+def strip_combo_configurator(text):
+    return re.sub(r'\n  <dialog id="modal_configurador_combo".*?</dialog>\n', '', text, flags=re.S)
+
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
@@ -100,7 +103,10 @@ class Integration(unittest.TestCase):
                         expected = expected.replace(old_url, new_url)
                         break
                 with self.subTest(page=name):
-                    self.assertEqual(expected, target.read_text())
+                    current_text = target.read_text()
+                    self.assertEqual(expected, strip_combo_configurator(current_text))
+                    self.assertEqual(current_text.count('id="modal_configurador_combo"'), 1)
+                    self.assertIn('id="combo-config-form"', current_text)
                 checked += 1
         print(f'Validated approved anchor changes and unchanged URLs/content in {checked} generated pages')
 

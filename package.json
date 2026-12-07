@@ -1,7 +1,7 @@
 {
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "python3 tests/links_regression.py && python3 tests/anchors_regression.py && python3 tests/seo_local_regression.py && python3 tests/integration_regression.py && node tests/product_cart_regression.js && node tests/redirect_regression.js"
+    "test": "python3 tests/links_regression.py && python3 tests/anchors_regression.py && python3 tests/seo_local_regression.py && python3 tests/integration_regression.py && node tests/product_cart_regression.js && node tests/combo_configurator_regression.js && node tests/redirect_regression.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.2",
