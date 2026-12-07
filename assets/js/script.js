@@ -14,7 +14,17 @@ const HORARIOS_FUNCIONAMENTO = {
 
 let cardapioOriginal = { categorias: [], itens: [] };
 let carrinhoState = {};
+let carrinhoCombos = [];
 let categoriaAtiva = "todos";
+let comboConfiguracaoAtiva = null;
+
+const QUANTIDADES_COMBO = Object.freeze({
+  combo_coca: 4,
+  combo_quatro: 4,
+  combo_quatro_ovomaltine: 4,
+  combo_quatro_cheesecake: 4,
+  combo_familia: 8
+});
 
 document.addEventListener("DOMContentLoaded", async () => {
   configurarEventosDelegados();
@@ -26,11 +36,114 @@ document.addEventListener("DOMContentLoaded", async () => {
   iniciarAutoplayCarrossel();
 
   await carregarCardapio();
+  atualizarRotulosCombos();
 
   if (window.lucide) {
     window.lucide.createIcons();
   }
 });
+
+function obterQuantidadeSaboresCombo(comboId) {
+  return QUANTIDADES_COMBO[comboId] || 0;
+}
+
+function escaparHtml(valor) {
+  return String(valor).replace(/[&<>"']/g, (caractere) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caractere]);
+}
+
+function obterSaboresPermitidosCombo() {
+  return [...new Set(cardapioOriginal.itens
+    .filter((item) => item.categoriaId === "salgada" || item.categoriaId === "doce")
+    .map((item) => item.id))];
+}
+
+function validarSaboresCombo(comboId, sabores) {
+  const quantidade = obterQuantidadeSaboresCombo(comboId);
+  const permitidos = new Set(obterSaboresPermitidosCombo());
+
+  return quantidade > 0
+    && Array.isArray(sabores)
+    && sabores.length === quantidade
+    && sabores.every((sabor) => permitidos.has(sabor));
+}
+
+function atualizarRotulosCombos() {
+  document.querySelectorAll?.('[data-action="add"][data-id]').forEach((botao) => {
+    if (obterQuantidadeSaboresCombo(botao.dataset.id) > 0) {
+      botao.textContent = "Escolher sabores";
+    }
+  });
+}
+
+function abrirConfiguradorCombo(comboId) {
+  const modal = document.getElementById("modal_configurador_combo");
+  const lista = document.getElementById("combo-sabores-lista");
+  const titulo = document.getElementById("combo-config-titulo");
+  const quantidade = obterQuantidadeSaboresCombo(comboId);
+  const combo = cardapioOriginal.itens.find((item) => item.id === comboId);
+
+  if (!modal || !lista || !titulo || !combo || !quantidade) return;
+
+  comboConfiguracaoAtiva = comboId;
+  titulo.textContent = combo.nome;
+  lista.innerHTML = Array.from({ length: quantidade }, (_, index) => `
+    <label class="block">
+      <span class="block text-xs font-semibold text-stone-700 mb-1">Empanada ${index + 1}</span>
+      <select data-combo-sabor class="select select-bordered w-full bg-white border-orange-200 focus:border-terracotta-500 focus:outline-none" required>
+        <option value="">Escolha um sabor</option>
+        ${obterSaboresPermitidosCombo().map((id) => {
+          const item = cardapioOriginal.itens.find((produto) => produto.id === id);
+          return `<option value="${escaparHtml(id)}">${escaparHtml(item.nome)}</option>`;
+        }).join("")}
+      </select>
+    </label>
+  `).join("");
+
+  atualizarResumoCombo();
+  if (!modal.open) modal.showModal();
+}
+
+function atualizarResumoCombo() {
+  const form = document.getElementById("combo-config-form");
+  const contador = document.getElementById("combo-config-contador");
+  const submit = form?.querySelector('button[type="submit"]');
+  const escolhas = form ? [...form.querySelectorAll("[data-combo-sabor]")].map((select) => select.value).filter(Boolean) : [];
+  const total = form?.querySelectorAll("[data-combo-sabor]").length || 0;
+
+  if (contador) contador.textContent = `${escolhas.length} de ${total} escolhidas`;
+  if (submit) submit.disabled = escolhas.length !== total || total === 0;
+}
+
+function adicionarComboConfigurado(comboId, sabores) {
+  if (!validarSaboresCombo(comboId, sabores)) return;
+
+  const chaveSabores = sabores.slice().sort().join("|");
+  const existente = carrinhoCombos.find((combo) => combo.id === comboId && combo.sabores.slice().sort().join("|") === chaveSabores);
+  if (existente) {
+    existente.quantidade += 1;
+  } else {
+    carrinhoCombos.push({ id: comboId, sabores: [...sabores], quantidade: 1 });
+  }
+
+  atualizarIndicadores();
+}
+
+function alterarQuantidadeCombo(indice, delta) {
+  const combo = carrinhoCombos[indice];
+  if (!combo) return;
+
+  combo.quantidade += delta;
+  if (combo.quantidade <= 0) carrinhoCombos.splice(indice, 1);
+
+  atualizarIndicadores();
+  if (document.getElementById("modal_carrinho")?.open) abrirCarrinho();
+}
 
 async function carregarCardapio() {
   try {
@@ -41,6 +154,7 @@ async function carregarCardapio() {
     }
 
     cardapioOriginal = await response.json();
+    atualizarOfertaHome();
   } catch (error) {
     console.error("Erro de carregamento do cardápio:", error);
 
@@ -53,6 +167,19 @@ async function carregarCardapio() {
       });
     }
   }
+}
+
+// A vitrine reaproveita o catálogo já carregado, sem uma segunda fonte de preço.
+function atualizarOfertaHome() {
+  const oferta = document.getElementById("home-offer");
+  if (!oferta) return;
+  const item = cardapioOriginal.itens.find((produto) => produto.id === oferta.dataset.produtoId);
+  if (!item) return;
+  oferta.querySelector("[data-oferta-nome]").textContent = item.nome;
+  oferta.querySelector("[data-oferta-descricao]").textContent = item.descricao;
+  oferta.querySelector("[data-oferta-imagem]").src = item.imagem;
+  oferta.querySelector("[data-oferta-imagem]").alt = item.nome;
+  oferta.querySelector("[data-oferta-preco]").textContent = item.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function configurarEventosDelegados() {
@@ -79,6 +206,12 @@ function configurarEventosDelegados() {
       if (!botao) return;
 
       const id = botao.dataset.id;
+
+      if (botao.dataset.action === "add" && obterQuantidadeSaboresCombo(id) > 0) {
+        abrirConfiguradorCombo(id);
+        return;
+      }
+
       const delta = botao.dataset.action === "add" ? 1 : -1;
 
       alterarQuantidade(id, delta);
@@ -111,6 +244,38 @@ function configurarEventosDelegados() {
       const pagamento = document.getElementById("pagamento-cliente").value;
 
       enviarPedidoParaWhatsApp(nome, endereco, pagamento);
+    });
+  }
+
+  const formCombo = document.getElementById("combo-config-form");
+  if (formCombo) {
+    formCombo.addEventListener("change", atualizarResumoCombo);
+    formCombo.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const sabores = [...formCombo.querySelectorAll("[data-combo-sabor]")].map((select) => select.value);
+
+      if (!comboConfiguracaoAtiva || !validarSaboresCombo(comboConfiguracaoAtiva, sabores)) return;
+
+      adicionarComboConfigurado(comboConfiguracaoAtiva, sabores);
+      document.getElementById("modal_configurador_combo")?.close();
+      comboConfiguracaoAtiva = null;
+    });
+  }
+
+  const listaCarrinho = document.getElementById("carrinho-itens-lista");
+  if (listaCarrinho) {
+    listaCarrinho.addEventListener("click", (event) => {
+      const botao = event.target.closest("[data-combo-action][data-combo-index]");
+      if (!botao) return;
+      alterarQuantidadeCombo(Number(botao.dataset.comboIndex), botao.dataset.comboAction === "add" ? 1 : -1);
+    });
+  }
+
+  const btnCancelarCombo = document.getElementById("btn-cancelar-combo");
+  if (btnCancelarCombo) {
+    btnCancelarCombo.addEventListener("click", () => {
+      document.getElementById("modal_configurador_combo")?.close();
+      comboConfiguracaoAtiva = null;
     });
   }
 }
@@ -305,18 +470,36 @@ function atualizarControleItemIndividual(id) {
 }
 
 function calcularTotal() {
-  return Object.entries(carrinhoState).reduce((total, [id, quantidade]) => {
+  const totalItensAvulsos = Object.entries(carrinhoState).reduce((total, [id, quantidade]) => {
     const item = cardapioOriginal.itens.find((produto) => produto.id === id);
     return total + (item ? item.preco * quantidade : 0);
   }, 0);
+  const totalCombos = carrinhoCombos.reduce((total, combo) => {
+    const item = cardapioOriginal.itens.find((produto) => produto.id === combo.id);
+    return total + (item ? item.preco * combo.quantidade : 0);
+  }, 0);
+
+  return totalItensAvulsos + totalCombos;
 }
 
 function totalItens() {
-  return Object.values(carrinhoState).reduce((total, quantidade) => total + quantidade, 0);
+  const itensAvulsos = Object.values(carrinhoState).reduce((total, quantidade) => total + quantidade, 0);
+  const itensCombos = carrinhoCombos.reduce((total, combo) => total + combo.quantidade, 0);
+  return itensAvulsos + itensCombos;
 }
 
 function formatarPreco(valor) {
   return `R$ ${valor.toFixed(2)}`;
+}
+
+function formatarSaboresCombo(sabores) {
+  const contagem = new Map();
+  sabores.forEach((id) => contagem.set(id, (contagem.get(id) || 0) + 1));
+
+  return [...contagem.entries()].map(([id, quantidade]) => {
+    const item = cardapioOriginal.itens.find((produto) => produto.id === id);
+    return `${quantidade}x ${item?.nome || id}`;
+  }).join(", ");
 }
 
 function atualizarIndicadores() {
@@ -387,7 +570,7 @@ function abrirCarrinho() {
     linha.className = "flex justify-between items-center bg-gray-50 p-3 rounded-xl";
     linha.innerHTML = `
       <div class="flex-1 min-w-0 pr-2">
-        <h3 class="font-bold text-sm text-gray-900 truncate">${item.nome}</h3>
+        <h3 class="font-bold text-sm text-gray-900 truncate">${escaparHtml(item.nome)}</h3>
         <span class="text-xs text-gray-500">${formatarPreco(item.preco)} un.</span>
       </div>
       <div class="flex items-center gap-3">
@@ -396,6 +579,29 @@ function abrirCarrinho() {
       </div>
     `;
 
+    lista.appendChild(linha);
+  });
+
+  carrinhoCombos.forEach((combo, indice) => {
+    const item = cardapioOriginal.itens.find((produto) => produto.id === combo.id);
+    if (!item) return;
+
+    const linha = document.createElement("div");
+    linha.className = "flex justify-between items-start gap-3 bg-orange-50 p-3 rounded-xl border border-orange-100";
+    linha.innerHTML = `
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-sm text-gray-900">${escaparHtml(item.nome)}</h3>
+        <span class="block text-xs text-gray-600 mt-1 leading-relaxed">${escaparHtml(formatarSaboresCombo(combo.sabores))}</span>
+      </div>
+      <div class="text-right shrink-0">
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-combo-action="remove" data-combo-index="${indice}" class="btn btn-circle btn-xs bg-white border-orange-200 text-stone-700" aria-label="Remover um combo">−</button>
+          <span class="text-sm font-semibold text-gray-800">x${combo.quantidade}</span>
+          <button type="button" data-combo-action="add" data-combo-index="${indice}" class="btn btn-circle btn-xs bg-terracotta-500 border-none text-white" aria-label="Adicionar outro combo igual">+</button>
+        </div>
+        <span class="block font-bold text-sm text-gray-950 mt-1">${formatarPreco(item.preco * combo.quantidade)}</span>
+      </div>
+    `;
     lista.appendChild(linha);
   });
 
@@ -421,23 +627,19 @@ function enviarPedidoParaWhatsApp(nome, endereco, pagamento) {
   if (totalItens() === 0) return;
 
   const totalPedido = calcularTotal();
-  const idsItens = Object.keys(carrinhoState);
-
-  if (typeof window.fbq === "function") {
-    window.fbq("track", "Purchase", {
-      content_ids: idsItens,
-      content_type: "product",
-      value: totalPedido,
-      currency: "BRL"
-    });
-  }
-
   let itensTexto = "";
 
   Object.entries(carrinhoState).forEach(([id, quantidade]) => {
     const item = cardapioOriginal.itens.find((produto) => produto.id === id);
     if (item) {
       itensTexto += `- ${quantidade}x ${item.nome} [${id}]\n`;
+    }
+  });
+
+  carrinhoCombos.forEach((combo) => {
+    const item = cardapioOriginal.itens.find((produto) => produto.id === combo.id);
+    if (item) {
+      itensTexto += `- ${combo.quantidade}x ${item.nome} [${combo.id}]\n  Sabores: ${formatarSaboresCombo(combo.sabores)}\n`;
     }
   });
 
