@@ -89,38 +89,48 @@ class HomeCRO(unittest.TestCase):
         self.assertIn('Ver cardápio', hero)
         self.assertLess(self.html.index('id="sobre"'), self.html.index('id="categorias-container"'))
 
-    def test_featured_offer_uses_catalog_without_auto_add(self):
-        offer = re.search(r'<article id="home-offer".*?</article>', self.html, re.S)
-        self.assertIsNotNone(offer, 'Ovomaltine must be visible outside the carousel')
-        markup = offer.group()
-        item = next(x for x in json.loads((ROOT / 'assets/js/cardapio.json').read_text())['itens'] if x['id'] == 'combo_quatro_ovomaltine')
-        self.assertIn(item['imagem'], markup)
-        self.assertIn(item['nome'], markup)
-        self.assertIn('href="#cardapio-grid"', markup)
-        self.assertNotIn('data-action="add"', markup)
-        self.assertNotRegex(markup, r'R\$\s*\d')
-        self.assertLess(self.html.index('id="home-offer"'), self.html.index('id="carousel-track"'))
-        result = subprocess.run(['node', '-e', '''
-const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
-const fields = Object.fromEntries(['nome', 'descricao', 'preco', 'imagem'].map(k => [k, {}]));
-const offer = {dataset: {produtoId: 'combo_quatro_ovomaltine'}, querySelector: s => fields[s.match(/data-oferta-(\\w+)/)[1]]};
-const context = {document: {addEventListener(){}, getElementById: () => offer}, console};
-vm.createContext(context);
-vm.runInContext(fs.readFileSync('assets/js/script.js', 'utf8'), context);
-const item = JSON.parse(fs.readFileSync('assets/js/cardapio.json')).itens.find(x => x.id === offer.dataset.produtoId);
-context.item = item;
-vm.runInContext('cardapioOriginal = {itens:[item]}; atualizarOfertaHome();', context);
-assert.equal(fields.nome.textContent, item.nome);
-assert.equal(fields.descricao.textContent, item.descricao);
-assert.equal(fields.imagem.src, item.imagem);
-assert.equal(fields.preco.textContent, item.preco.toLocaleString('pt-BR', {style:'currency', currency:'BRL'}));
-item.preco = 123.45;
-vm.runInContext('atualizarOfertaHome()', context);
-assert.equal(fields.preco.textContent, item.preco.toLocaleString('pt-BR', {style:'currency', currency:'BRL'}));
-context.document.getElementById = () => null;
-vm.runInContext('atualizarOfertaHome()', context);
-'''], cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_single_original_carousel_and_no_duplicate_offer(self):
+        self.assertEqual(self.html.count('id="carousel-track"'), 1)
+        self.assertNotIn('home-offer', self.html)
+        self.assertNotIn('data-oferta-', self.html)
+        script = (ROOT / 'assets/js/script.js').read_text()
+        css = (ROOT / 'assets/css/input.css').read_text()
+        self.assertNotIn('atualizarOfertaHome', script)
+        self.assertNotIn('home-offer', css)
+        self.assertNotIn('data-oferta-', css)
+
+    def test_social_links_are_exact_icon_only_footer_links(self):
+        tags = Page(self.html).tags
+        social = [a for tag, a in tags if tag == 'a' and a.get('href') in {
+            'https://www.instagram.com/laempanadassaltenhas/',
+            'https://www.tiktok.com/@laempanadas39?_r=1&_t=ZS-9C1GuJvXfwf',
+        }]
+        self.assertEqual(len(social), 2)
+        self.assertEqual({a['href'] for a in social}, {
+            'https://www.instagram.com/laempanadassaltenhas/',
+            'https://www.tiktok.com/@laempanadas39?_r=1&_t=ZS-9C1GuJvXfwf',
+        })
+        for link in social:
+            self.assertIn('aria-label', link)
+            self.assertNotIn('@laempanadas39', link.get('aria-label', ''))
+            self.assertNotIn('@laempanadas39', link.get('class', ''))
+        self.assertNotRegex(self.html, r'>\s*@laempanadas39\s*</a>')
+
+    def test_image_presentation_matches_category(self):
+        cards = re.findall(r'<article\b[^>]*data-categoria="[^"]+".*?</article>', self.html, re.S)
+        for card in cards:
+            category_match = re.search(r'data-categoria="([^"]+)"', card)
+            self.assertIsNotNone(category_match)
+            category = category_match.group(1)
+            image = next(a for tag, a in Page(card).tags if tag == 'img')
+            image_classes = image.get('class', '').split()
+            if category == 'bebida':
+                self.assertIn('object-contain', image_classes)
+                self.assertNotIn('object-cover', image_classes)
+                self.assertIn('p-4', next(a for tag, a in Page(card).tags if tag == 'figure').get('class', '').split())
+            else:
+                self.assertIn('object-cover', image_classes)
+                self.assertNotIn('object-contain', image_classes)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
