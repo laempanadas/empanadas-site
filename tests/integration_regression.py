@@ -110,6 +110,22 @@ class Integration(unittest.TestCase):
                 checked += 1
         print(f'Validated approved anchor changes and unchanged URLs/content in {checked} generated pages')
 
+    def test_order_bar_and_tracking_contract(self):
+        for path in html_files():
+            text = path.read_text()
+            if 'id="bottom-bar"' not in text:
+                continue
+            with self.subTest(page=str(path.relative_to(ROOT))):
+                self.assertEqual(text.count('id="bottom-bar"'), 1)
+                self.assertEqual(text.count('id="btn-bottombar-carrinho"'), 1)
+                self.assertEqual(text.count('id="modal_carrinho"'), 1)
+                self.assertNotIn("'Purchase'", text)
+        script = (ROOT / 'assets/js/script.js').read_text()
+        self.assertNotIn('"Purchase"', script)
+        self.assertNotIn("'Purchase'", script)
+        self.assertIn('bottomBar.classList.remove("translate-y-full")', script)
+        self.assertIn('bottomBar.classList.add("translate-y-full")', script)
+
     def test_jsonld_xml_and_js(self):
         blocks = scripts = 0
         for path in html_files():

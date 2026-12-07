@@ -627,17 +627,6 @@ function enviarPedidoParaWhatsApp(nome, endereco, pagamento) {
   if (totalItens() === 0) return;
 
   const totalPedido = calcularTotal();
-  const idsItens = [...Object.keys(carrinhoState), ...carrinhoCombos.map((combo) => combo.id)];
-
-  if (typeof window.fbq === "function") {
-    window.fbq("track", "Purchase", {
-      content_ids: idsItens,
-      content_type: "product",
-      value: totalPedido,
-      currency: "BRL"
-    });
-  }
-
   let itensTexto = "";
 
   Object.entries(carrinhoState).forEach(([id, quantidade]) => {
