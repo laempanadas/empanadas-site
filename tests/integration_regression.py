@@ -95,7 +95,7 @@ class Integration(unittest.TestCase):
             for target in (path, ROOT / path.name):
                 name = str(target.relative_to(ROOT))
                 old_text = original(name)
-                expected = old_text.replace('href="#cardapio-grid"', 'href="/#cardapio"')
+                expected = old_text.replace('href="#cardapio-grid"', 'href="/#cardapio-grid"').replace('href="/#cardapio"', 'href="/#cardapio-grid"')
                 for old, new in zip(before, current):
                     if f'data-item-id="{old["id"]}"' in old_text:
                         old_url = old['imagem'] if old['imagem'].startswith('http') else HOST + '/' + old['imagem']

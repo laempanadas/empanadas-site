@@ -110,6 +110,7 @@ class HomeCRO(unittest.TestCase):
             'https://www.instagram.com/laempanadassaltenhas/',
             'https://www.tiktok.com/@laempanadas39?_r=1&_t=ZS-9C1GuJvXfwf',
         })
+        self.assertEqual({a.get('class', '').split()[0] for a in social}, {'social-link'})
         for link in social:
             self.assertIn('aria-label', link)
             self.assertNotIn('@laempanadas39', link.get('aria-label', ''))

@@ -74,8 +74,14 @@ footer :is(dl, section.bg-white) { background-color: var(--social-bg); border-co
 footer [class*="border-"] { border-color: var(--footer-borda); }
 footer > div:last-child { background-color: var(--subfooter) !important; }
 footer img { background-color: var(--logo-bg); padding: var(--logo-pad); border-radius: 8px; }
-footer a[href*="instagram.com"] { background-color: var(--social-bg); color: var(--footer-titulo); }
-footer a[href*="instagram.com"] > span { background-color: var(--social-icone-bg); color: var(--social-icone); }
+footer a.social-link,
+footer a.social-link:hover {
+  background-color: var(--social-icone);
+  border-color: var(--social-icone);
+  color: white;
+  text-decoration: none;
+}
+footer a.social-link:hover { background-color: var(--preco); border-color: var(--preco); }
 footer a[href*="google.com/maps"] { background-color: var(--rota-bg) !important; color: var(--rota-texto); }
 footer a[href*="google.com/maps"] :is(span, i, svg) { color: var(--rota-texto); }
 footer a:hover { text-decoration: underline; }
