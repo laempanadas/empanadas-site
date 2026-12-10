@@ -421,13 +421,13 @@ function atualizarControleItemIndividual(id) {
         type="button"
         data-action="remove"
         data-id="${id}"
-        class="btn btn-circle w-10 h-10 min-h-10 bg-gray-100 text-gray-800 border-none hover:bg-gray-200 inline-flex items-center justify-center transition-all duration-200 active:scale-95"
+        class="btn btn-circle w-11 h-11 min-h-11 bg-gray-100 text-gray-800 border-none hover:bg-gray-200 inline-flex items-center justify-center transition-colors duration-200 active:scale-95"
         aria-label="Remover uma unidade"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       </button>
 
-      <span class="font-semibold text-sm w-4 text-center" aria-label="${quantidade} itens">
+      <span class="font-semibold text-sm w-4 text-center tabular-nums" aria-label="${quantidade} itens">
         ${quantidade}
       </span>
 
@@ -435,7 +435,7 @@ function atualizarControleItemIndividual(id) {
         type="button"
         data-action="add"
         data-id="${id}"
-        class="btn btn-circle w-10 h-10 min-h-10 bg-terracotta-500 text-white border-none hover:bg-terracotta-600 inline-flex items-center justify-center transition-all duration-200 active:scale-95"
+        class="btn btn-circle w-11 h-11 min-h-11 bg-terracotta-500 text-white border-none hover:bg-terracotta-600 inline-flex items-center justify-center transition-colors duration-200 active:scale-95"
         aria-label="Adicionar uma unidade"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -447,7 +447,7 @@ function atualizarControleItemIndividual(id) {
         type="button"
         data-action="add"
         data-id="${id}"
-        class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-all duration-200 active:scale-95"
+        class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-colors duration-200 active:scale-95"
       >
         Adicionar
       </button>
@@ -557,11 +557,11 @@ function abrirCarrinho() {
     linha.innerHTML = `
       <div class="flex-1 min-w-0 pr-2">
         <h3 class="font-bold text-sm text-gray-900 truncate">${escaparHtml(item.nome)}</h3>
-        <span class="text-xs text-gray-500">${formatarPreco(item.preco)} un.</span>
+        <span class="text-xs text-gray-500 tabular-nums">${formatarPreco(item.preco)} un.</span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="text-sm font-semibold text-gray-800">x${quantidade}</span>
-        <span class="font-bold text-sm text-gray-950 min-w-[60px] text-right">${formatarPreco(item.preco * quantidade)}</span>
+        <span class="text-sm font-semibold text-gray-800 tabular-nums">x${quantidade}</span>
+        <span class="font-bold text-sm text-gray-950 min-w-[60px] text-right tabular-nums">${formatarPreco(item.preco * quantidade)}</span>
       </div>
     `;
 
@@ -581,11 +581,11 @@ function abrirCarrinho() {
       </div>
       <div class="text-right shrink-0">
         <div class="flex items-center justify-end gap-2">
-          <button type="button" data-combo-action="remove" data-combo-index="${indice}" class="btn btn-circle btn-xs bg-white border-orange-200 text-stone-700" aria-label="Remover um combo">−</button>
-          <span class="text-sm font-semibold text-gray-800">x${combo.quantidade}</span>
-          <button type="button" data-combo-action="add" data-combo-index="${indice}" class="btn btn-circle btn-xs bg-terracotta-500 border-none text-white" aria-label="Adicionar outro combo igual">+</button>
+          <button type="button" data-combo-action="remove" data-combo-index="${indice}" class="btn btn-circle w-11 h-11 min-h-11 bg-white border-orange-200 text-stone-700 touch-target" aria-label="Remover um combo">−</button>
+          <span class="text-sm font-semibold text-gray-800 tabular-nums">x${combo.quantidade}</span>
+          <button type="button" data-combo-action="add" data-combo-index="${indice}" class="btn btn-circle w-11 h-11 min-h-11 bg-terracotta-500 border-none text-white touch-target" aria-label="Adicionar outro combo igual">+</button>
         </div>
-        <span class="block font-bold text-sm text-gray-950 mt-1">${formatarPreco(item.preco * combo.quantidade)}</span>
+        <span class="block font-bold text-sm text-gray-950 mt-1 tabular-nums">${formatarPreco(item.preco * combo.quantidade)}</span>
       </div>
     `;
     lista.appendChild(linha);
@@ -685,6 +685,7 @@ function habilitarArrastarComMouse(idContainer) {
 function iniciarAutoplayCarrossel() {
   const track = document.getElementById("carousel-track");
   if (!track) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   let slideAtivo = 1;
   const totalSlides = 2;
