@@ -1,5 +1,7 @@
 const NUMERO_WHATSAPP = "551126690644";
 const IMAGEM_FALLBACK = "/assets/js/img/placeholder-produto.svg";
+const STORAGE_KEY_CART = "la_empanadas_cart_v1";
+const STORAGE_KEY_CLIENTE = "la_empanadas_cliente_v1";
 
 // Horário de funcionamento por dia da semana (0 = domingo), em horas de Brasília
 const HORARIOS_FUNCIONAMENTO = {
@@ -16,7 +18,10 @@ let cardapioOriginal = { categorias: [], itens: [] };
 let carrinhoState = {};
 let carrinhoCombos = [];
 let categoriaAtiva = "todos";
+let termoBuscaAtivo = "";
 let comboConfiguracaoAtiva = null;
+let comboSaboresContagem = {};
+let modoEntregaAtivo = "delivery";
 
 const QUANTIDADES_COMBO = Object.freeze({
   combo_coca: 4,
@@ -27,7 +32,9 @@ const QUANTIDADES_COMBO = Object.freeze({
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
+  restaurarCarrinhoLocal();
   configurarEventosDelegados();
+  configurarAutocompleteEndereco();
   configurarFallbackImagens();
   atualizarStatusFuncionamento();
   setInterval(atualizarStatusFuncionamento, 60000);
@@ -36,12 +43,126 @@ document.addEventListener("DOMContentLoaded", async () => {
   iniciarAutoplayCarrossel();
 
   await carregarCardapio();
+  sincronizarCarrinhoComCatalogo();
   atualizarRotulosCombos();
+  sincronizarTodosControlesCards();
+  atualizarIndicadores();
+  restaurarDadosCliente();
 
   if (window.lucide) {
     window.lucide.createIcons();
   }
 });
+
+function normalizarTexto(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function resolverCaminhoImagem(caminho) {
+  if (!caminho) return IMAGEM_FALLBACK;
+  if (caminho.startsWith("http://") || caminho.startsWith("https://") || caminho.startsWith("/")) {
+    return caminho;
+  }
+  return `/${caminho}`;
+}
+
+function salvarCarrinhoLocal() {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(
+        STORAGE_KEY_CART,
+        JSON.stringify({
+          itens: carrinhoState,
+          combos: carrinhoCombos
+        })
+      );
+    }
+  } catch (_) {
+    // Ambiente sem storage disponível
+  }
+}
+
+function restaurarCarrinhoLocal() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    const salvo = window.localStorage.getItem(STORAGE_KEY_CART);
+    if (!salvo) return;
+    const dados = JSON.parse(salvo);
+    if (dados && typeof dados === "object") {
+      if (dados.itens && typeof dados.itens === "object") {
+        carrinhoState = { ...dados.itens };
+      }
+      if (Array.isArray(dados.combos)) {
+        carrinhoCombos = dados.combos.filter(
+          (c) => c && typeof c.id === "string" && Array.isArray(c.sabores) && Number(c.quantidade) > 0
+        );
+      }
+    }
+  } catch (_) {
+    // Ignora dados corrompidos
+  }
+}
+
+function sincronizarCarrinhoComCatalogo() {
+  if (!Array.isArray(cardapioOriginal.itens) || cardapioOriginal.itens.length === 0) return;
+  const idsValidos = new Set(cardapioOriginal.itens.map((item) => item.id));
+
+  Object.keys(carrinhoState).forEach((id) => {
+    if (!idsValidos.has(id) || !(carrinhoState[id] > 0)) {
+      delete carrinhoState[id];
+    }
+  });
+
+  carrinhoCombos = carrinhoCombos.filter(
+    (combo) => idsValidos.has(combo.id) && validarSaboresCombo(combo.id, combo.sabores) && combo.quantidade > 0
+  );
+  salvarCarrinhoLocal();
+}
+
+function sincronizarTodosControlesCards() {
+  if (!document.querySelectorAll) return;
+  document.querySelectorAll("[data-item-id]").forEach((el) => {
+    const id = el.getAttribute("data-item-id");
+    if (id && obterQuantidadeSaboresCombo(id) === 0) {
+      atualizarControleItemIndividual(id);
+    }
+  });
+}
+
+function restaurarDadosCliente() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    const salvo = window.localStorage.getItem(STORAGE_KEY_CLIENTE);
+    if (!salvo) return;
+    const dados = JSON.parse(salvo);
+    const inputNome = document.getElementById("nome-cliente");
+    const inputEndereco = document.getElementById("endereco-cliente");
+    const inputComplemento = document.getElementById("complemento-cliente");
+    if (inputNome && dados?.nome && !inputNome.value) {
+      inputNome.value = dados.nome;
+    }
+    if (inputEndereco && dados?.endereco && !inputEndereco.value) {
+      inputEndereco.value = dados.endereco;
+    }
+    if (inputComplemento && dados?.complemento && !inputComplemento.value) {
+      inputComplemento.value = dados.complemento;
+    }
+  } catch (_) {}
+}
+
+function salvarDadosCliente(nome, endereco = "", complemento = "") {
+  try {
+    if (typeof window !== "undefined" && window.localStorage && nome) {
+      const registro = { nome };
+      if (endereco && modoEntregaAtivo === "delivery") registro.endereco = endereco;
+      if (complemento) registro.complemento = complemento;
+      window.localStorage.setItem(STORAGE_KEY_CLIENTE, JSON.stringify(registro));
+    }
+  } catch (_) {}
+}
 
 function obterQuantidadeSaboresCombo(comboId) {
   return QUANTIDADES_COMBO[comboId] || 0;
@@ -76,61 +197,222 @@ function validarSaboresCombo(comboId, sabores) {
 function atualizarRotulosCombos() {
   document.querySelectorAll?.('[data-action="add"][data-id]').forEach((botao) => {
     if (obterQuantidadeSaboresCombo(botao.dataset.id) > 0) {
-      botao.textContent = "Escolher sabores";
+      botao.innerHTML = `
+        <span>Escolher sabores</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      `;
     }
   });
+}
+
+function obterListaSaboresEscolhidosCombo() {
+  const lista = [];
+  Object.entries(comboSaboresContagem).forEach(([id, qtd]) => {
+    for (let i = 0; i < qtd; i += 1) {
+      lista.push(id);
+    }
+  });
+  return lista;
+}
+
+function renderizarItensConfiguradorCombo(combo) {
+  const lista = document.getElementById("combo-sabores-lista");
+  if (!lista || !combo) return;
+
+  const limite = obterQuantidadeSaboresCombo(combo.id);
+  const totalEscolhido = obterListaSaboresEscolhidosCombo().length;
+  const limiteAtingido = totalEscolhido >= limite;
+
+  const permitidos = obterSaboresPermitidosCombo()
+    .map((id) => cardapioOriginal.itens.find((produto) => produto.id === id))
+    .filter(Boolean);
+
+  const salgadas = permitidos.filter((item) => item.categoriaId === "salgada");
+  const doces = permitidos.filter((item) => item.categoriaId === "doce");
+
+  const renderGrupo = (titulo, itens) => {
+    if (itens.length === 0) return "";
+    return `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-espresso-500">${escaparHtml(titulo)}</h3>
+          <span class="text-[11px] font-medium text-espresso-500">${itens.length} opções</span>
+        </div>
+        <div class="space-y-2">
+          ${itens.map((item) => {
+            const qtd = comboSaboresContagem[item.id] || 0;
+            const selecionado = qtd > 0;
+            return `
+              <div class="flex items-center gap-3 p-2.5 rounded-2xl border transition-colors ${
+                selecionado
+                  ? "bg-brand-50/70 border-brand-200"
+                  : "bg-white border-espresso-200/80 hover:border-espresso-200"
+              }">
+                <img
+                  src="${escaparHtml(resolverCaminhoImagem(item.imagem))}"
+                  alt="${escaparHtml(item.nome)}"
+                  width="56"
+                  height="56"
+                  class="photo-thumb w-14 h-14 rounded-[10px] object-cover shrink-0 bg-espresso-100"
+                  loading="lazy"
+                >
+                <div class="flex-1 min-w-0">
+                  <p class="font-bold text-sm text-espresso-900 leading-snug">${escaparHtml(item.nome.replace(/^Empanada (de )?/i, ""))}</p>
+                  <p class="text-xs text-espresso-500 line-clamp-1 mt-0.5">${escaparHtml(item.descricao)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-combo-step="remove"
+                    data-sabor-id="${escaparHtml(item.id)}"
+                    class="qty-btn qty-btn-minus ${qtd === 0 ? "opacity-35 pointer-events-none" : ""}"
+                    aria-label="Remover ${escaparHtml(item.nome)}"
+                    ${qtd === 0 ? "disabled" : ""}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                  </button>
+                  <span class="w-6 text-center font-extrabold text-sm tabular-nums ${selecionado ? "text-brand-600" : "text-espresso-500"}">${qtd}</span>
+                  <button
+                    type="button"
+                    data-combo-step="add"
+                    data-sabor-id="${escaparHtml(item.id)}"
+                    class="qty-btn qty-btn-plus"
+                    aria-label="Adicionar ${escaparHtml(item.nome)}"
+                    ${limiteAtingido ? "disabled" : ""}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  };
+
+  lista.innerHTML = `
+    ${renderGrupo("Empanadas Salgadas", salgadas)}
+    ${renderGrupo("Empanadas Doces", doces)}
+  `;
 }
 
 function abrirConfiguradorCombo(comboId) {
   const modal = document.getElementById("modal_configurador_combo");
   const lista = document.getElementById("combo-sabores-lista");
   const titulo = document.getElementById("combo-config-titulo");
+  const subtitulo = document.getElementById("combo-config-subtitulo");
+  const foto = document.getElementById("combo-config-foto");
   const quantidade = obterQuantidadeSaboresCombo(comboId);
   const combo = cardapioOriginal.itens.find((item) => item.id === comboId);
 
   if (!modal || !lista || !titulo || !combo || !quantidade) return;
 
   comboConfiguracaoAtiva = comboId;
-  titulo.textContent = combo.nome;
-  lista.innerHTML = Array.from({ length: quantidade }, (_, index) => `
-    <label class="block">
-      <span class="block text-xs font-semibold text-stone-700 mb-1">Empanada ${index + 1}</span>
-      <select data-combo-sabor class="select select-bordered w-full bg-white border-orange-200 focus:border-terracotta-500 focus:outline-none" required>
-        <option value="">Escolha um sabor</option>
-        ${obterSaboresPermitidosCombo().map((id) => {
-          const item = cardapioOriginal.itens.find((produto) => produto.id === id);
-          return `<option value="${escaparHtml(id)}">${escaparHtml(item.nome)}</option>`;
-        }).join("")}
-      </select>
-    </label>
-  `).join("");
+  comboSaboresContagem = {};
 
+  titulo.textContent = combo.nome;
+  if (subtitulo) {
+    subtitulo.textContent = `Escolha ${quantidade} empanadas (${formatarPreco(combo.preco)}) • Pode repetir sabores`;
+  }
+  if (foto) {
+    foto.src = resolverCaminhoImagem(combo.imagem);
+    foto.alt = combo.nome;
+  }
+
+  renderizarItensConfiguradorCombo(combo);
   atualizarResumoCombo();
+
   if (!modal.open) modal.showModal();
 }
 
 function atualizarResumoCombo() {
   const form = document.getElementById("combo-config-form");
   const contador = document.getElementById("combo-config-contador");
+  const barra = document.getElementById("combo-progress-bar");
+  const btnLimpar = document.getElementById("btn-limpar-combo");
   const submit = form?.querySelector('button[type="submit"]');
-  const escolhas = form ? [...form.querySelectorAll("[data-combo-sabor]")].map((select) => select.value).filter(Boolean) : [];
-  const total = form?.querySelectorAll("[data-combo-sabor]").length || 0;
+  const combo = cardapioOriginal.itens.find((item) => item.id === comboConfiguracaoAtiva);
 
-  if (contador) contador.textContent = `${escolhas.length} de ${total} escolhidas`;
-  if (submit) submit.disabled = escolhas.length !== total || total === 0;
+  const selects = form ? [...form.querySelectorAll("[data-combo-sabor]")] : [];
+  let total = obterQuantidadeSaboresCombo(comboConfiguracaoAtiva);
+  let escolhidas = 0;
+
+  if (selects.length > 0) {
+    total = selects.length;
+    escolhidas = selects.map((s) => s.value).filter(Boolean).length;
+  } else {
+    escolhidas = obterListaSaboresEscolhidosCombo().length;
+  }
+
+  const completo = total > 0 && escolhidas === total;
+  const percentual = total > 0 ? Math.min(100, Math.round((escolhidas / total) * 100)) : 0;
+
+  if (contador) {
+    contador.textContent = `${escolhidas} de ${total} escolhidas`;
+    contador.classList.toggle("text-emerald-700", completo);
+    contador.classList.toggle("text-brand-600", !completo);
+  }
+
+  if (barra) {
+    barra.style.width = `${percentual}%`;
+    barra.classList.toggle("bg-emerald-600", completo);
+    barra.classList.toggle("bg-brand-500", !completo);
+  }
+
+  if (btnLimpar) {
+    btnLimpar.hidden = escolhidas === 0;
+  }
+
+  if (submit) {
+    submit.disabled = !completo;
+    if (combo) {
+      const faltam = Math.max(0, total - escolhidas);
+      submit.textContent = completo
+        ? `Adicionar combo ao pedido • ${formatarPreco(combo.preco)}`
+        : `Escolha mais ${faltam} ${faltam === 1 ? "empanada" : "empanadas"}`;
+    }
+  }
 }
 
 function adicionarComboConfigurado(comboId, sabores) {
   if (!validarSaboresCombo(comboId, sabores)) return;
 
   const chaveSabores = sabores.slice().sort().join("|");
-  const existente = carrinhoCombos.find((combo) => combo.id === comboId && combo.sabores.slice().sort().join("|") === chaveSabores);
+  const existente = carrinhoCombos.find(
+    (combo) => combo.id === comboId && combo.sabores.slice().sort().join("|") === chaveSabores
+  );
   if (existente) {
     existente.quantidade += 1;
   } else {
     carrinhoCombos.push({ id: comboId, sabores: [...sabores], quantidade: 1 });
   }
 
+  const itemCombo = cardapioOriginal.itens.find((p) => p.id === comboId);
+  if (itemCombo && typeof window !== "undefined") {
+    if (typeof window.fbq === "function") {
+      window.fbq("track", "AddToCart", {
+        content_ids: [itemCombo.id],
+        content_type: "product",
+        value: itemCombo.preco,
+        currency: "BRL"
+      });
+    }
+    if (window.Swal) {
+      window.Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 1600,
+        timerProgressBar: false
+      }).fire({
+        icon: "success",
+        title: `${itemCombo.nome} adicionado!`
+      });
+    }
+  }
+
+  salvarCarrinhoLocal();
   atualizarIndicadores();
 }
 
@@ -141,6 +423,7 @@ function alterarQuantidadeCombo(indice, delta) {
   combo.quantidade += delta;
   if (combo.quantidade <= 0) carrinhoCombos.splice(indice, 1);
 
+  salvarCarrinhoLocal();
   atualizarIndicadores();
   if (document.getElementById("modal_carrinho")?.open) abrirCarrinho();
 }
@@ -157,15 +440,65 @@ async function carregarCardapio() {
   } catch (error) {
     console.error("Erro de carregamento do cardápio:", error);
 
-    if (window.Swal) {
+    if (typeof window !== "undefined" && window.Swal) {
       window.Swal.fire({
         icon: "error",
         title: "Ops!",
         text: "Não foi possível conectar o carrinho ao cardápio. Recarregue a página ou fale conosco pelo WhatsApp.",
-        confirmButtonColor: "#d95d39"
+        confirmButtonColor: "#B83B24"
       });
     }
   }
+}
+
+function definirModoEntrega(modo) {
+  modoEntregaAtivo = modo === "retirada" ? "retirada" : "delivery";
+
+  document.querySelectorAll?.("[data-modo-entrega]").forEach((botao) => {
+    const ativo = botao.dataset.modoEntrega === modoEntregaAtivo;
+    botao.setAttribute("aria-pressed", ativo ? "true" : "false");
+    botao.classList.toggle("bg-espresso-900", ativo);
+    botao.classList.toggle("text-white", ativo);
+    botao.classList.toggle("shadow-sm", ativo);
+    botao.classList.toggle("text-espresso-700", !ativo);
+    botao.classList.toggle("bg-transparent", !ativo);
+  });
+
+  const blocoDelivery = document.getElementById("bloco-endereco-delivery");
+  const blocoRetirada = document.getElementById("bloco-endereco-retirada");
+  const campoEndereco = document.getElementById("endereco-cliente");
+
+  if (blocoDelivery) blocoDelivery.hidden = modoEntregaAtivo !== "delivery";
+  if (blocoRetirada) blocoRetirada.hidden = modoEntregaAtivo !== "retirada";
+
+  if (campoEndereco && campoEndereco.tagName === "INPUT") {
+    campoEndereco.required = modoEntregaAtivo === "delivery";
+  }
+}
+
+function obterValorEnderecoCheckout() {
+  if (modoEntregaAtivo === "retirada") {
+    return "Retirada no balcão (R. Marina, 474 - Campestre, Santo André)";
+  }
+  const el = document.getElementById("endereco-cliente");
+  if (!el) return "";
+
+  let valor = "";
+  if (typeof el.value === "string" && el.value.trim()) {
+    valor = el.value.trim();
+  } else if (el.dataset?.formattedAddress) {
+    valor = el.dataset.formattedAddress.trim();
+  } else {
+    const interno = el.querySelector?.("input") || el.shadowRoot?.querySelector?.("input");
+    if (interno && typeof interno.value === "string") {
+      valor = interno.value.trim();
+    }
+  }
+  return valor
+    .replace(/,\s*-\s*/g, " - ")
+    .replace(/,\s*$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 function configurarEventosDelegados() {
@@ -178,6 +511,39 @@ function configurarEventosDelegados() {
       if (!botao) return;
 
       categoriaAtiva = botao.dataset.categoriaFiltro;
+      atualizarEstiloBotoesCategoria();
+      filtrarCardapio();
+    });
+  }
+
+  const inputBusca = document.getElementById("busca-cardapio");
+  const btnLimparBusca = document.getElementById("limpar-busca-cardapio");
+  const btnResetarFiltros = document.getElementById("btn-resetar-filtros");
+
+  if (inputBusca) {
+    inputBusca.addEventListener("input", () => {
+      termoBuscaAtivo = inputBusca.value.trim();
+      if (btnLimparBusca) btnLimparBusca.hidden = termoBuscaAtivo.length === 0;
+      filtrarCardapio();
+    });
+  }
+
+  if (btnLimparBusca && inputBusca) {
+    btnLimparBusca.addEventListener("click", () => {
+      inputBusca.value = "";
+      termoBuscaAtivo = "";
+      btnLimparBusca.hidden = true;
+      filtrarCardapio();
+      inputBusca.focus();
+    });
+  }
+
+  if (btnResetarFiltros) {
+    btnResetarFiltros.addEventListener("click", () => {
+      categoriaAtiva = "todos";
+      termoBuscaAtivo = "";
+      if (inputBusca) inputBusca.value = "";
+      if (btnLimparBusca) btnLimparBusca.hidden = true;
       atualizarEstiloBotoesCategoria();
       filtrarCardapio();
     });
@@ -204,6 +570,40 @@ function configurarEventosDelegados() {
     });
   }
 
+  // Atalhos visuais do hero para sabores ou combos
+  const heroQuickTriggers = document.getElementById("hero-sabores-destaque");
+  if (heroQuickTriggers) {
+    heroQuickTriggers.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-quick-add]");
+      if (!trigger) return;
+      const id = trigger.dataset.quickAdd;
+      if (!id) return;
+      if (obterQuantidadeSaboresCombo(id) > 0) {
+        abrirConfiguradorCombo(id);
+      } else {
+        alterarQuantidade(id, 1);
+      }
+    });
+  }
+
+  // Navegação suave do carrossel sem pular a rolagem vertical da página
+  const carouselTrack = document.getElementById("carousel-track");
+  if (carouselTrack) {
+    carouselTrack.addEventListener("click", (event) => {
+      const seta = event.target.closest('a[href^="#slide"]');
+      if (!seta) return;
+      const alvoId = seta.getAttribute("href")?.slice(1);
+      const slide = alvoId ? document.getElementById(alvoId) : null;
+      if (slide) {
+        event.preventDefault();
+        carouselTrack.scrollTo({
+          left: slide.offsetLeft,
+          behavior: "smooth"
+        });
+      }
+    });
+  }
+
   const btnAbrirCarrinho = document.getElementById("btn-abrir-carrinho");
   if (btnAbrirCarrinho) {
     btnAbrirCarrinho.addEventListener("click", abrirCarrinho);
@@ -219,41 +619,132 @@ function configurarEventosDelegados() {
     btnFecharCarrinho.addEventListener("click", fecharCarrinho);
   }
 
+  const modalCarrinho = document.getElementById("modal_carrinho");
+  if (modalCarrinho) {
+    modalCarrinho.addEventListener("click", (event) => {
+      if (event.target === modalCarrinho) {
+        fecharCarrinho();
+      }
+      const btnModo = event.target.closest?.("[data-modo-entrega]");
+      if (btnModo) {
+        definirModoEntrega(btnModo.dataset.modoEntrega);
+      }
+    });
+  }
+
   const formCheckout = document.getElementById("checkout-form");
 
   if (formCheckout) {
     formCheckout.addEventListener("submit", (event) => {
       event.preventDefault();
 
-      const nome = document.getElementById("nome-cliente").value.trim();
-      const endereco = document.getElementById("endereco-cliente").value.trim();
-      const pagamento = document.getElementById("pagamento-cliente").value;
+      const nome = document.getElementById("nome-cliente")?.value.trim() || "";
+      const endereco = obterValorEnderecoCheckout();
+      const complemento = document.getElementById("complemento-cliente")?.value.trim() || "";
+      const pagamento = document.getElementById("pagamento-cliente")?.value || "Pix";
 
-      enviarPedidoParaWhatsApp(nome, endereco, pagamento);
+      if (modoEntregaAtivo === "delivery" && !endereco) {
+        const avisoEndereco = document.getElementById("erro-endereco-cliente");
+        if (avisoEndereco) avisoEndereco.hidden = false;
+        document.getElementById("endereco-cliente")?.focus?.();
+        return;
+      }
+
+      const avisoEndereco = document.getElementById("erro-endereco-cliente");
+      if (avisoEndereco) avisoEndereco.hidden = true;
+
+      salvarDadosCliente(nome, endereco, complemento);
+      const enderecoCompleto = complemento
+        ? `${endereco} (${complemento})`
+        : endereco;
+
+      enviarPedidoParaWhatsApp(nome, enderecoCompleto, pagamento);
     });
   }
 
   const formCombo = document.getElementById("combo-config-form");
   if (formCombo) {
     formCombo.addEventListener("change", atualizarResumoCombo);
+
+    formCombo.addEventListener("click", (event) => {
+      const stepBtn = event.target.closest?.("[data-combo-step][data-sabor-id]");
+      if (!stepBtn || !comboConfiguracaoAtiva) return;
+
+      const saborId = stepBtn.dataset.saborId;
+      const limite = obterQuantidadeSaboresCombo(comboConfiguracaoAtiva);
+      const totalAtual = obterListaSaboresEscolhidosCombo().length;
+      const atualSabor = comboSaboresContagem[saborId] || 0;
+
+      if (stepBtn.dataset.comboStep === "add") {
+        if (totalAtual >= limite) return;
+        comboSaboresContagem[saborId] = atualSabor + 1;
+      } else if (atualSabor > 0) {
+        comboSaboresContagem[saborId] = atualSabor - 1;
+        if (comboSaboresContagem[saborId] <= 0) {
+          delete comboSaboresContagem[saborId];
+        }
+      }
+
+      const combo = cardapioOriginal.itens.find((item) => item.id === comboConfiguracaoAtiva);
+      renderizarItensConfiguradorCombo(combo);
+      atualizarResumoCombo();
+    });
+
     formCombo.addEventListener("submit", (event) => {
       event.preventDefault();
-      const sabores = [...formCombo.querySelectorAll("[data-combo-sabor]")].map((select) => select.value);
+      const selects = [...formCombo.querySelectorAll("[data-combo-sabor]")];
+      const sabores = selects.length > 0
+        ? selects.map((select) => select.value)
+        : obterListaSaboresEscolhidosCombo();
 
       if (!comboConfiguracaoAtiva || !validarSaboresCombo(comboConfiguracaoAtiva, sabores)) return;
 
       adicionarComboConfigurado(comboConfiguracaoAtiva, sabores);
       document.getElementById("modal_configurador_combo")?.close();
       comboConfiguracaoAtiva = null;
+      comboSaboresContagem = {};
+    });
+  }
+
+  const btnLimparCombo = document.getElementById("btn-limpar-combo");
+  if (btnLimparCombo) {
+    btnLimparCombo.addEventListener("click", () => {
+      if (!comboConfiguracaoAtiva) return;
+      comboSaboresContagem = {};
+      const combo = cardapioOriginal.itens.find((item) => item.id === comboConfiguracaoAtiva);
+      renderizarItensConfiguradorCombo(combo);
+      atualizarResumoCombo();
     });
   }
 
   const listaCarrinho = document.getElementById("carrinho-itens-lista");
   if (listaCarrinho) {
     listaCarrinho.addEventListener("click", (event) => {
-      const botao = event.target.closest("[data-combo-action][data-combo-index]");
-      if (!botao) return;
-      alterarQuantidadeCombo(Number(botao.dataset.comboIndex), botao.dataset.comboAction === "add" ? 1 : -1);
+      const botaoCombo = event.target.closest("[data-combo-action][data-combo-index]");
+      if (botaoCombo) {
+        alterarQuantidadeCombo(
+          Number(botaoCombo.dataset.comboIndex),
+          botaoCombo.dataset.comboAction === "add" ? 1 : -1
+        );
+        return;
+      }
+
+      const botaoItem = event.target.closest("[data-cart-action][data-id]");
+      if (botaoItem) {
+        alterarQuantidade(
+          botaoItem.dataset.id,
+          botaoItem.dataset.cartAction === "add" ? 1 : -1
+        );
+      }
+    });
+  }
+
+  const upsellCarrinho = document.getElementById("carrinho-upsell");
+  if (upsellCarrinho) {
+    upsellCarrinho.addEventListener("click", (event) => {
+      const botaoUpsell = event.target.closest("[data-upsell-id]");
+      if (!botaoUpsell) return;
+      alterarQuantidade(botaoUpsell.dataset.upsellId, 1);
     });
   }
 
@@ -262,6 +753,18 @@ function configurarEventosDelegados() {
     btnCancelarCombo.addEventListener("click", () => {
       document.getElementById("modal_configurador_combo")?.close();
       comboConfiguracaoAtiva = null;
+      comboSaboresContagem = {};
+    });
+  }
+
+  const modalCombo = document.getElementById("modal_configurador_combo");
+  if (modalCombo) {
+    modalCombo.addEventListener("click", (event) => {
+      if (event.target === modalCombo) {
+        modalCombo.close();
+        comboConfiguracaoAtiva = null;
+        comboSaboresContagem = {};
+      }
     });
   }
 }
@@ -273,16 +776,14 @@ function configurarFallbackImagens() {
     img.src = IMAGEM_FALLBACK;
   };
 
-  // Captura erros de imagens que falharem depois que o script carregou
   document.addEventListener("error", (event) => {
     const img = event.target;
-    if (img instanceof HTMLImageElement && img.closest("#cardapio-grid")) {
+    if (img instanceof HTMLImageElement && (img.closest("#cardapio-grid") || img.classList.contains("food-image"))) {
       aplicarFallback(img);
     }
   }, true);
 
-  // Imagens que já falharam antes do script rodar
-  document.querySelectorAll("#cardapio-grid img").forEach((img) => {
+  document.querySelectorAll?.("#cardapio-grid img, img.food-image").forEach((img) => {
     if (img.complete && img.naturalWidth === 0) {
       aplicarFallback(img);
     }
@@ -309,30 +810,30 @@ function estaAberto(data = new Date()) {
 function atualizarStatusFuncionamento() {
   const aberto = estaAberto();
 
-  document.querySelectorAll("[data-status-funcionamento]").forEach((tag) => {
-    tag.classList.toggle("bg-emerald-100", aberto);
+  document.querySelectorAll?.("[data-status-funcionamento]").forEach((tag) => {
+    tag.classList.toggle("bg-emerald-50", aberto);
     tag.classList.toggle("text-emerald-800", aberto);
-    tag.classList.toggle("border-emerald-300", aberto);
-    tag.classList.toggle("bg-gray-100", !aberto);
-    tag.classList.toggle("text-gray-700", !aberto);
-    tag.classList.toggle("border-gray-300", !aberto);
+    tag.classList.toggle("border-emerald-200", aberto);
+    tag.classList.toggle("bg-espresso-100", !aberto);
+    tag.classList.toggle("text-espresso-700", !aberto);
+    tag.classList.toggle("border-espresso-200", !aberto);
 
     const dot = tag.querySelector("[data-status-dot]");
     if (dot) {
       dot.classList.toggle("bg-emerald-600", aberto);
       dot.classList.toggle("animate-pulse", aberto);
-      dot.classList.toggle("bg-gray-400", !aberto);
+      dot.classList.toggle("bg-espresso-500", !aberto);
     }
 
     const texto = tag.querySelector("[data-status-texto]");
     if (texto) {
-      texto.textContent = aberto ? "Aberto agora" : "Fechado";
+      texto.textContent = aberto ? "Aberto agora" : "Abre às 18h";
     }
   });
 }
 
 function preencherAnoAtual() {
-  document.querySelectorAll("[data-ano-atual]").forEach((elemento) => {
+  document.querySelectorAll?.("[data-ano-atual]").forEach((elemento) => {
     elemento.textContent = new Date().getFullYear();
   });
 }
@@ -342,21 +843,46 @@ function atualizarEstiloBotoesCategoria() {
     const ativo = botao.dataset.categoriaFiltro === categoriaAtiva;
 
     botao.setAttribute("aria-pressed", ativo ? "true" : "false");
-    botao.className = `btn btn-sm rounded-full px-5 border-none shrink-0 ${
-      ativo
-        ? "bg-terracotta-500 text-white shadow-sm"
-        : "bg-gray-100 text-gray-700"
-    }`;
+    botao.className = `cat-pill shrink-0 ${ativo ? "is-active" : ""}`.trim();
   });
 }
 
 function filtrarCardapio() {
-  document.querySelectorAll("#cardapio-grid > [data-categoria]").forEach((card) => {
-    const categoria = card.dataset.categoria;
-    const visivel = categoriaAtiva === "todos" || categoria === categoriaAtiva;
+  const buscaNorm = normalizarTexto(termoBuscaAtivo);
+  const contagemVisiveisPorCategoria = {};
+  let totalVisiveis = 0;
 
+  document.querySelectorAll("#cardapio-grid > [data-categoria]").forEach((card) => {
+    const categoria = card.dataset?.categoria;
+    if (!categoria) return;
+
+    const passaCategoria = categoriaAtiva === "todos" || categoria === categoriaAtiva;
+    let passaBusca = true;
+
+    if (buscaNorm) {
+      const textoCard = normalizarTexto(card.textContent || "");
+      passaBusca = textoCard.includes(buscaNorm);
+    }
+
+    const visivel = passaCategoria && passaBusca;
     card.hidden = !visivel;
+
+    if (visivel) {
+      contagemVisiveisPorCategoria[categoria] = (contagemVisiveisPorCategoria[categoria] || 0) + 1;
+      totalVisiveis += 1;
+    }
   });
+
+  document.querySelectorAll("[data-secao-categoria]").forEach((secao) => {
+    const catSecao = secao.dataset?.secaoCategoria;
+    if (!catSecao) return;
+    secao.hidden = !(contagemVisiveisPorCategoria[catSecao] > 0);
+  });
+
+  const estadoVazio = document.getElementById("cardapio-vazio");
+  if (estadoVazio) {
+    estadoVazio.hidden = totalVisiveis > 0;
+  }
 }
 
 function alterarQuantidade(id, delta) {
@@ -376,7 +902,7 @@ function alterarQuantidade(id, delta) {
     carrinhoState[id] = novaQuantidade;
   }
 
-  if (delta > 0) {
+  if (delta > 0 && typeof window !== "undefined") {
     if (typeof window.fbq === "function") {
       window.fbq("track", "AddToCart", {
         content_ids: [item.id],
@@ -386,12 +912,12 @@ function alterarQuantidade(id, delta) {
       });
     }
 
-    if (quantidadeAtual === 0 && window.Swal) {
+    if (quantidadeAtual === 0 && window.Swal && !document.getElementById("modal_carrinho")?.open) {
       window.Swal.mixin({
         toast: true,
         position: "top-end",
         showConfirmButton: false,
-        timer: 1500,
+        timer: 1400,
         timerProgressBar: false
       }).fire({
         icon: "success",
@@ -400,6 +926,7 @@ function alterarQuantidade(id, delta) {
     }
   }
 
+  salvarCarrinhoLocal();
   atualizarIndicadores();
   atualizarControleItemIndividual(id);
 
@@ -408,37 +935,56 @@ function alterarQuantidade(id, delta) {
   }
 }
 
-// Otimização: Atualiza somente o item clicado em vez da lista inteira
 function atualizarControleItemIndividual(id) {
   const container = document.querySelector(`[data-item-id="${id}"]`);
   if (!container) return;
 
   const quantidade = carrinhoState[id] || 0;
+  const card = container.closest?.(".menu-card");
+  if (card && card.classList) {
+    card.classList.toggle("is-in-cart", quantidade > 0);
+  }
+
+  const ehPaginaProduto = Boolean(container.dataset?.productDetailCta);
 
   if (quantidade > 0) {
     container.innerHTML = `
-      <button
-        type="button"
-        data-action="remove"
-        data-id="${id}"
-        class="btn btn-circle w-11 h-11 min-h-11 bg-gray-100 text-gray-800 border-none hover:bg-gray-200 inline-flex items-center justify-center transition-colors duration-200 active:scale-95"
-        aria-label="Remover uma unidade"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-      </button>
+      <div class="qty-stepper ${ehPaginaProduto ? "w-full justify-between px-1.5 py-1" : ""}">
+        <button
+          type="button"
+          data-action="remove"
+          data-id="${escaparHtml(id)}"
+          class="qty-btn qty-btn-minus"
+          aria-label="Remover uma unidade"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
 
-      <span class="font-semibold text-sm w-4 text-center tabular-nums" aria-label="${quantidade} itens">
-        ${quantidade}
-      </span>
+        <span class="font-extrabold text-sm min-w-[1.75rem] text-center tabular-nums text-espresso-900" aria-label="${quantidade} itens">
+          ${quantidade}
+        </span>
 
+        <button
+          type="button"
+          data-action="add"
+          data-id="${escaparHtml(id)}"
+          class="qty-btn qty-btn-plus"
+          aria-label="Adicionar uma unidade"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    `;
+  } else if (ehPaginaProduto) {
+    container.innerHTML = `
       <button
         type="button"
         data-action="add"
-        data-id="${id}"
-        class="btn btn-circle w-11 h-11 min-h-11 bg-terracotta-500 text-white border-none hover:bg-terracotta-600 inline-flex items-center justify-center transition-colors duration-200 active:scale-95"
-        aria-label="Adicionar uma unidade"
+        data-id="${escaparHtml(id)}"
+        class="btn-brand w-full py-3.5 text-base"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Adicionar ao Pedido</span>
       </button>
     `;
   } else {
@@ -446,10 +992,11 @@ function atualizarControleItemIndividual(id) {
       <button
         type="button"
         data-action="add"
-        data-id="${id}"
-        class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-colors duration-200 active:scale-95"
+        data-id="${escaparHtml(id)}"
+        class="btn-add-card"
       >
-        Adicionar
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Adicionar</span>
       </button>
     `;
   }
@@ -475,7 +1022,7 @@ function totalItens() {
 }
 
 function formatarPreco(valor) {
-  return `R$ ${valor.toFixed(2)}`;
+  return `R$ ${valor.toFixed(2).replace(".", ",")}`;
 }
 
 function formatarSaboresCombo(sabores) {
@@ -491,6 +1038,7 @@ function formatarSaboresCombo(sabores) {
 function atualizarIndicadores() {
   const quantidadeTotal = totalItens();
   const total = calcularTotal();
+  const totalFormatado = formatarPreco(total);
 
   const badge = document.getElementById("badge-cart");
   if (badge) {
@@ -502,11 +1050,19 @@ function atualizarIndicadores() {
     }
   }
 
+  document.querySelectorAll?.("[data-header-total]").forEach((el) => {
+    el.textContent = quantidadeTotal > 0 ? totalFormatado : "Sacola";
+  });
+
+  document.querySelectorAll?.("[data-bottom-count]").forEach((el) => {
+    el.textContent = `${quantidadeTotal} ${quantidadeTotal === 1 ? "item" : "itens"}`;
+  });
+
   const bottomBar = document.getElementById("bottom-bar");
   const totalBottomBar = document.getElementById("bottom-bar-total");
 
   if (bottomBar && totalBottomBar) {
-    totalBottomBar.textContent = formatarPreco(total);
+    totalBottomBar.textContent = totalFormatado;
     if (quantidadeTotal > 0) {
       bottomBar.classList.remove("translate-y-full");
     } else {
@@ -514,14 +1070,80 @@ function atualizarIndicadores() {
     }
   }
 
-  // Evita que a barra fixa cubra o rodapé quando há itens no carrinho
-  document.body.classList.toggle("pb-24", quantidadeTotal > 0);
+  if (document.body && document.body.classList) {
+    document.body.classList.toggle("pb-24", quantidadeTotal > 0);
+  }
+}
+
+function renderizarUpsellCarrinho() {
+  const container = document.getElementById("carrinho-upsell");
+  if (!container) return;
+
+  if (totalItens() === 0) {
+    container.hidden = true;
+    container.innerHTML = "";
+    return;
+  }
+
+  const temBebida = Object.keys(carrinhoState).some((id) => {
+    const item = cardapioOriginal.itens.find((p) => p.id === id);
+    return item && (item.categoriaId === "bebida" || item.categoriaId === "vinho");
+  }) || carrinhoCombos.some((c) => c.id === "combo_coca");
+
+  const temDoce = Object.keys(carrinhoState).some((id) => {
+    const item = cardapioOriginal.itens.find((p) => p.id === id);
+    return item && item.categoriaId === "doce";
+  }) || carrinhoCombos.some((c) => c.id === "combo_quatro_ovomaltine" || c.id === "combo_quatro_cheesecake");
+
+  let sugestoesIds = [];
+  let tituloSugestao = "";
+
+  if (!temBebida) {
+    tituloSugestao = "Que tal uma bebida gelada para acompanhar?";
+    sugestoesIds = ["beb_coca_original_350", "beb_coca_zero_350", "beb_coca_600"];
+  } else if (!temDoce) {
+    tituloSugestao = "Feche com uma empanada doce assada na hora:";
+    sugestoesIds = ["emp_romeu", "empchocolate"];
+  }
+
+  const sugestoes = sugestoesIds
+    .map((id) => cardapioOriginal.itens.find((p) => p.id === id))
+    .filter((item) => item && !carrinhoState[item.id]);
+
+  if (sugestoes.length === 0) {
+    container.hidden = true;
+    container.innerHTML = "";
+    return;
+  }
+
+  container.hidden = false;
+  container.innerHTML = `
+    <div class="rounded-2xl bg-oven-50/80 border border-oven-100 p-3">
+      <p class="text-xs font-bold text-espresso-800 mb-2">${escaparHtml(tituloSugestao)}</p>
+      <div class="flex gap-2 overflow-x-auto scrollbar-none pb-0.5">
+        ${sugestoes.map((item) => `
+          <button
+            type="button"
+            data-upsell-id="${escaparHtml(item.id)}"
+            class="flex items-center gap-2.5 min-h-[48px] bg-white hover:bg-brand-50/50 border border-espresso-200 hover:border-brand-200 rounded-2xl p-2 pr-3.5 shrink-0 text-left transition-colors cursor-pointer"
+          >
+            <img src="${escaparHtml(resolverCaminhoImagem(item.imagem))}" alt="${escaparHtml(item.nome)}" width="36" height="36" class="photo-thumb w-9 h-9 rounded-lg ${item.categoriaId === "bebida" ? "object-contain p-0.5 bg-espresso-50" : "object-cover"} shrink-0">
+            <div class="min-w-0">
+              <span class="block text-xs font-bold text-espresso-900 leading-tight">${escaparHtml(item.nome.replace(/^Empanada (de )?/i, ""))}</span>
+              <span class="block text-[11px] font-extrabold text-brand-600 tabular-nums mt-0.5">+ ${formatarPreco(item.preco)}</span>
+            </div>
+          </button>
+        `).join("")}
+      </div>
+    </div>
+  `;
 }
 
 function abrirCarrinho() {
   const modal = document.getElementById("modal_carrinho");
   const lista = document.getElementById("carrinho-itens-lista");
   const totalModal = document.getElementById("modal-total");
+  const secaoCheckout = document.getElementById("checkout-section-wrap");
 
   if (!modal || !lista || !totalModal) return;
 
@@ -529,73 +1151,78 @@ function abrirCarrinho() {
 
   if (totalItens() === 0) {
     lista.innerHTML = `
-      <div class="text-center py-8 text-gray-400">
-        <i data-lucide="frown" class="w-12 h-12 mx-auto mb-2 opacity-50 inline-block"></i>
-        <p>Seu carrinho está vazio.</p>
+      <div class="text-center py-10 px-4">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-500 mx-auto mb-3 grid place-items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <p class="font-bold text-base text-espresso-900">Sua sacola está vazia</p>
+        <p class="text-xs text-espresso-500 mt-1 max-w-xs mx-auto">Escolha suas empanadas assadas na hora ou monte um combo promocional.</p>
       </div>
     `;
 
     totalModal.textContent = "R$ 0,00";
-
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
+    if (secaoCheckout) secaoCheckout.hidden = true;
+    renderizarUpsellCarrinho();
 
     if (!modal.open) {
       modal.showModal();
     }
-
     return;
   }
 
-  Object.entries(carrinhoState).forEach(([id, quantidade]) => {
-    const item = cardapioOriginal.itens.find((produto) => produto.id === id);
-    if (!item) return;
-
-    const linha = document.createElement("div");
-    linha.className = "flex justify-between items-center bg-gray-50 p-3 rounded-xl";
-    linha.innerHTML = `
-      <div class="flex-1 min-w-0 pr-2">
-        <h3 class="font-bold text-sm text-gray-900 truncate">${escaparHtml(item.nome)}</h3>
-        <span class="text-xs text-gray-500 tabular-nums">${formatarPreco(item.preco)} un.</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="text-sm font-semibold text-gray-800 tabular-nums">x${quantidade}</span>
-        <span class="font-bold text-sm text-gray-950 min-w-[60px] text-right tabular-nums">${formatarPreco(item.preco * quantidade)}</span>
-      </div>
-    `;
-
-    lista.appendChild(linha);
-  });
+  if (secaoCheckout) secaoCheckout.hidden = false;
 
   carrinhoCombos.forEach((combo, indice) => {
     const item = cardapioOriginal.itens.find((produto) => produto.id === combo.id);
     if (!item) return;
 
     const linha = document.createElement("div");
-    linha.className = "flex justify-between items-start gap-3 bg-orange-50 p-3 rounded-xl border border-orange-100";
+    linha.className = "flex items-start gap-3 bg-brand-50/55 p-3.5 rounded-2xl border border-brand-100";
     linha.innerHTML = `
+      <img src="${escaparHtml(resolverCaminhoImagem(item.imagem))}" alt="${escaparHtml(item.nome)}" width="52" height="52" class="photo-thumb w-13 h-13 rounded-[10px] object-cover shrink-0 bg-white">
       <div class="flex-1 min-w-0">
-        <h3 class="font-bold text-sm text-gray-900">${escaparHtml(item.nome)}</h3>
-        <span class="block text-xs text-gray-600 mt-1 leading-relaxed">${escaparHtml(formatarSaboresCombo(combo.sabores))}</span>
-      </div>
-      <div class="text-right shrink-0">
-        <div class="flex items-center justify-end gap-2">
-          <button type="button" data-combo-action="remove" data-combo-index="${indice}" class="btn btn-circle w-11 h-11 min-h-11 bg-white border-orange-200 text-stone-700 touch-target" aria-label="Remover um combo">−</button>
-          <span class="text-sm font-semibold text-gray-800 tabular-nums">x${combo.quantidade}</span>
-          <button type="button" data-combo-action="add" data-combo-index="${indice}" class="btn btn-circle w-11 h-11 min-h-11 bg-terracotta-500 border-none text-white touch-target" aria-label="Adicionar outro combo igual">+</button>
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="font-bold text-sm text-espresso-900 leading-snug">${escaparHtml(item.nome)}</h3>
+          <span class="font-extrabold text-sm text-espresso-900 tabular-nums shrink-0">${formatarPreco(item.preco * combo.quantidade)}</span>
         </div>
-        <span class="block font-bold text-sm text-gray-950 mt-1 tabular-nums">${formatarPreco(item.preco * combo.quantidade)}</span>
+        <p class="text-xs text-espresso-500 mt-1 leading-relaxed">${escaparHtml(formatarSaboresCombo(combo.sabores))}</p>
+        <div class="flex items-center justify-between mt-2.5">
+          <span class="text-[11px] font-semibold text-brand-600 uppercase tracking-wide">Combo configurado</span>
+          <div class="qty-stepper">
+            <button type="button" data-combo-action="remove" data-combo-index="${indice}" class="qty-btn qty-btn-minus sm:!w-9 sm:!h-9 sm:!min-w-9 sm:!min-h-9" aria-label="Remover um combo">−</button>
+            <span class="text-xs font-extrabold text-espresso-900 w-6 text-center tabular-nums">${combo.quantidade}</span>
+            <button type="button" data-combo-action="add" data-combo-index="${indice}" class="qty-btn qty-btn-plus sm:!w-9 sm:!h-9 sm:!min-w-9 sm:!min-h-9" aria-label="Adicionar outro combo igual">+</button>
+          </div>
+        </div>
       </div>
     `;
     lista.appendChild(linha);
   });
 
-  totalModal.textContent = formatarPreco(calcularTotal());
+  Object.entries(carrinhoState).forEach(([id, quantidade]) => {
+    const item = cardapioOriginal.itens.find((produto) => produto.id === id);
+    if (!item) return;
 
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
+    const linha = document.createElement("div");
+    linha.className = "flex items-center gap-3 bg-espresso-50 p-3 rounded-2xl border border-espresso-200/70";
+    linha.innerHTML = `
+      <img src="${escaparHtml(resolverCaminhoImagem(item.imagem))}" alt="${escaparHtml(item.nome)}" width="48" height="48" class="photo-thumb w-12 h-12 rounded-[10px] ${item.categoriaId === "bebida" ? "object-contain p-1 bg-white" : "object-cover"} shrink-0">
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-sm text-espresso-900 truncate">${escaparHtml(item.nome)}</h3>
+        <span class="text-xs font-semibold text-espresso-500 tabular-nums">${formatarPreco(item.preco)} un. · <strong class="text-espresso-900">${formatarPreco(item.preco * quantidade)}</strong></span>
+      </div>
+      <div class="qty-stepper shrink-0">
+        <button type="button" data-cart-action="remove" data-id="${escaparHtml(id)}" class="qty-btn qty-btn-minus sm:!w-9 sm:!h-9 sm:!min-w-9 sm:!min-h-9" aria-label="Remover uma unidade de ${escaparHtml(item.nome)}">−</button>
+        <span class="text-xs font-extrabold text-espresso-900 w-6 text-center tabular-nums">${quantidade}</span>
+        <button type="button" data-cart-action="add" data-id="${escaparHtml(id)}" class="qty-btn qty-btn-plus sm:!w-9 sm:!h-9 sm:!min-w-9 sm:!min-h-9" aria-label="Adicionar uma unidade de ${escaparHtml(item.nome)}">+</button>
+      </div>
+    `;
+
+    lista.appendChild(linha);
+  });
+
+  renderizarUpsellCarrinho();
+  totalModal.textContent = formatarPreco(calcularTotal());
 
   if (!modal.open) {
     modal.showModal();
@@ -615,13 +1242,6 @@ function enviarPedidoParaWhatsApp(nome, endereco, pagamento) {
   const totalPedido = calcularTotal();
   let itensTexto = "";
 
-  Object.entries(carrinhoState).forEach(([id, quantidade]) => {
-    const item = cardapioOriginal.itens.find((produto) => produto.id === id);
-    if (item) {
-      itensTexto += `- ${quantidade}x ${item.nome} [${id}]\n`;
-    }
-  });
-
   carrinhoCombos.forEach((combo) => {
     const item = cardapioOriginal.itens.find((produto) => produto.id === combo.id);
     if (item) {
@@ -629,10 +1249,19 @@ function enviarPedidoParaWhatsApp(nome, endereco, pagamento) {
     }
   });
 
+  Object.entries(carrinhoState).forEach(([id, quantidade]) => {
+    const item = cardapioOriginal.itens.find((produto) => produto.id === id);
+    if (item) {
+      itensTexto += `- ${quantidade}x ${item.nome} [${id}]\n`;
+    }
+  });
+
+  const rotuloEntrega = modoEntregaAtivo === "retirada" ? "Retirada" : "Entregar em";
+
   const mensagem =
     `*LA EMPANADAS - NOVO PEDIDO* 🥟\n\n` +
     `*Cliente:* ${nome}\n` +
-    `*Entregar em:* ${endereco}\n` +
+    `*${rotuloEntrega}:* ${endereco}\n` +
     `*Pagamento:* ${pagamento}\n\n` +
     `*Itens do Pedido:*\n${itensTexto}\n` +
     `*Total Estimado:* ${formatarPreco(totalPedido)}\n\n` +
@@ -684,14 +1313,13 @@ function habilitarArrastarComMouse(idContainer) {
 
 function iniciarAutoplayCarrossel() {
   const track = document.getElementById("carousel-track");
-  if (!track) return;
+  if (!track || typeof window === "undefined" || !window.matchMedia) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   let slideAtivo = 1;
   const totalSlides = 2;
 
   setInterval(() => {
-    // Pausa o carrossel se a aba do navegador estiver oculta
     if (document.hidden) return;
 
     slideAtivo = slideAtivo === totalSlides ? 1 : slideAtivo + 1;
@@ -703,25 +1331,467 @@ function iniciarAutoplayCarrossel() {
         behavior: "smooth"
       });
     }
-  }, 5000);
+  }, 5500);
+}
+
+const SANTO_ANDRE_CENTRO = Object.freeze({ lat: -23.647352, lng: -46.545892 });
+const CIDADES_ABC_PRIORIDADE = Object.freeze([
+  { uf: "SP", busca: "Santo Andre", nome: "Santo André" },
+  { uf: "SP", busca: "Sao Caetano do Sul", nome: "São Caetano do Sul" },
+  { uf: "SP", busca: "Sao Bernardo do Campo", nome: "São Bernardo do Campo" }
+]);
+
+let googlePlacesServiceCache = null;
+let googlePlacesLibCarregada = false;
+
+async function garantirBibliotecaGooglePlaces() {
+  if (typeof window !== "undefined" && window.__gmapsAuthFailed) return false;
+  if (typeof google === "undefined" || !google.maps) return false;
+
+  if (google.maps.places) {
+    googlePlacesLibCarregada = true;
+    return true;
+  }
+
+  if (typeof google.maps.importLibrary === "function") {
+    try {
+      await google.maps.importLibrary("places");
+      googlePlacesLibCarregada = Boolean(google.maps.places);
+      return googlePlacesLibCarregada;
+    } catch (_) {
+      if (typeof window !== "undefined") window.__gmapsAuthFailed = true;
+      return false;
+    }
+  }
+  return false;
+}
+
+function extrairNumeroDigitadoEndereco(texto) {
+  const semCep = String(texto || "").replace(/\b\d{5}-?\d{3}\b/g, " ");
+  const virgulaMatch = semCep.match(/,\s*(?:n[º°.]?\s*)?(\d{1,5}[A-Za-z]?)\b/);
+  if (virgulaMatch) return virgulaMatch[1];
+
+  const isoladoMatch = semCep.trim().match(/^(?:n[º°.]?\s*)?(\d{1,5}[A-Za-z]?)$/);
+  if (isoladoMatch) return isoladoMatch[1];
+
+  const espacoMatch = semCep.match(/[A-Za-zÀ-ÿ]{3,}\s+(?:n[º°.]?\s*)?(\d{1,5}[A-Za-z]?)(?:\s*[-,]|$)/);
+  if (espacoMatch) return espacoMatch[1];
+  return "";
+}
+
+function formatarSugestaoComNumero(sugestao, numeroDigitado) {
+  const logradouro = (sugestao.logradouro || sugestao.titulo || "").trim();
+  const complementoLocal = (sugestao.subtitulo || "")
+    .replace(/\s*·\s*CEP\s*\d{5}-?\d{3}/i, "")
+    .replace(/,\s*Brasil$/i, "")
+    .trim();
+
+  if (sugestao.temNumero) {
+    const completoLimpo = (sugestao.completo || `${logradouro} - ${complementoLocal}`).replace(/,\s*Brasil$/i, "").trim();
+    return { valor: completoLimpo, cursorPos: null, faltaNumero: false };
+  }
+
+  if (numeroDigitado) {
+    const valor = complementoLocal
+      ? `${logradouro}, ${numeroDigitado} - ${complementoLocal}`
+      : `${logradouro}, ${numeroDigitado}`;
+    return { valor, cursorPos: null, faltaNumero: false };
+  }
+
+  const prefixoComVirgula = `${logradouro}, `;
+  const valor = complementoLocal
+    ? `${prefixoComVirgula}- ${complementoLocal}`
+    : prefixoComVirgula;
+  return { valor, cursorPos: prefixoComVirgula.length, faltaNumero: true };
+}
+
+async function consultarViaCepPorCodigo(cep8, sinal) {
+  const resposta = await fetch(`https://viacep.com.br/ws/${cep8}/json/`, { signal: sinal });
+  if (!resposta.ok) return [];
+  const dados = await resposta.json();
+  if (!dados || dados.erro || !dados.logradouro) return [];
+
+  const subtituloPartes = [
+    dados.bairro,
+    dados.localidade && dados.uf ? `${dados.localidade} - ${dados.uf}` : dados.localidade
+  ].filter(Boolean);
+  const subtituloBase = subtituloPartes.join(", ");
+
+  return [{
+    titulo: dados.logradouro,
+    subtitulo: dados.cep ? `${subtituloBase} · CEP ${dados.cep}` : subtituloBase,
+    logradouro: dados.logradouro,
+    completo: `${dados.logradouro} - ${subtituloBase}`,
+    temNumero: false
+  }];
+}
+
+async function consultarGooglePlacesSugestoes(termo) {
+  const disponivel = await garantirBibliotecaGooglePlaces();
+  if (!disponivel || (typeof window !== "undefined" && window.__gmapsAuthFailed)) return [];
+
+  const places = google.maps.places;
+
+  // 1) Nova API AutocompleteSuggestion (quando habilitada na chave)
+  if (places?.AutocompleteSuggestion?.fetchAutocompleteSuggestions) {
+    try {
+      const resultado = await Promise.race([
+        places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+          input: termo,
+          includedRegionCodes: ["br"],
+          language: "pt-BR",
+          locationBias: {
+            center: SANTO_ANDRE_CENTRO,
+            radius: 22000
+          }
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000))
+      ]);
+
+      const sugestoes = (resultado?.suggestions || [])
+        .map((s) => s.placePrediction)
+        .filter(Boolean)
+        .slice(0, 5)
+        .map((pred) => {
+          const textoCompleto = (pred.text?.toString?.() || "").replace(/,\s*Brasil$/i, "").trim();
+          const titulo = (pred.mainText?.toString?.() || textoCompleto.split(" - ")[0] || textoCompleto).trim();
+          const subtitulo = (pred.secondaryText?.toString?.() || "").replace(/,\s*Brasil$/i, "").trim();
+          const temNumero = /,\s*\d{1,5}\b/.test(titulo) || /,\s*\d{1,5}\b/.test(textoCompleto);
+          return {
+            titulo,
+            subtitulo,
+            logradouro: titulo.replace(/,\s*\d+.*$/, "").trim(),
+            completo: textoCompleto || (subtitulo ? `${titulo} - ${subtitulo}` : titulo),
+            temNumero
+          };
+        })
+        .filter((item) => item.titulo);
+
+      if (sugestoes.length > 0) return sugestoes;
+    } catch (_) {
+      // Cai para AutocompleteService clássico ou fallback local
+    }
+  }
+
+  // 2) AutocompleteService clássico do Google Places
+  if (places?.AutocompleteService) {
+    try {
+      if (!googlePlacesServiceCache) {
+        googlePlacesServiceCache = new places.AutocompleteService();
+      }
+      const opcoes = {
+        input: termo,
+        componentRestrictions: { country: "br" }
+      };
+      if (google.maps.LatLng) {
+        opcoes.locationBias = {
+          center: SANTO_ANDRE_CENTRO,
+          radius: 22000
+        };
+      }
+
+      const predicoes = await Promise.race([
+        new Promise((resolve, reject) => {
+          googlePlacesServiceCache.getPlacePredictions(opcoes, (lista, status) => {
+            if (status === "OK" && Array.isArray(lista)) {
+              resolve(lista);
+            } else if (status === "ZERO_RESULTS") {
+              resolve([]);
+            } else {
+              reject(new Error(String(status || "PLACES_ERROR")));
+            }
+          });
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000))
+      ]);
+
+      return predicoes.slice(0, 5).map((p) => {
+        const descricao = (p.description || "").replace(/,\s*Brasil$/i, "").trim();
+        const titulo = (p.structured_formatting?.main_text || descricao.split(",")[0] || descricao).trim();
+        const subtitulo = (p.structured_formatting?.secondary_text || "").replace(/,\s*Brasil$/i, "").trim();
+        const temNumero = /,\s*\d{1,5}\b/.test(titulo) || /\b\d{1,5}\b/.test(titulo.replace(/^\D+\s+\d+\s+de\s+/i, ""));
+        return {
+          titulo,
+          subtitulo,
+          logradouro: titulo.replace(/,\s*\d+.*$/, "").trim(),
+          completo: descricao,
+          temNumero
+        };
+      });
+    } catch (_) {
+      if (typeof window !== "undefined") window.__gmapsAuthFailed = true;
+    }
+  }
+
+  return [];
+}
+
+function extrairNucleoLogradouro(termo) {
+  let limpo = String(termo || "")
+    .replace(/\b\d{5}-?\d{3}\b/g, " ")
+    .replace(/[-,].*$/, " ")
+    .replace(/\b(?:santo\s+andr[eé]|s[aã]o\s+caetano(?:\s+do\s+sul)?|s[aã]o\s+bernardo(?:\s+do\s+campo)?|campestre|sp)\b/gi, " ")
+    .replace(/\b\d{1,5}[A-Za-z]?\b$/g, " ")
+    .replace(/^\s*(?:rua|r\.|avenida|av\.|alameda|al\.|travessa|tv\.|pra[cç]a|estrada|rodovia)\s+/i, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  if (limpo.length < 3) {
+    limpo = String(termo || "").replace(/[,0-9-]/g, " ").replace(/\s{2,}/g, " ").trim();
+  }
+  return limpo;
+}
+
+async function consultarViaCepRuasABC(termo, sinal) {
+  const nucleo = extrairNucleoLogradouro(termo);
+  if (nucleo.length < 3) return [];
+
+  const termoNorm = normalizarTexto(termo);
+  let cidadesAlvo = [...CIDADES_ABC_PRIORIDADE];
+  if (termoNorm.includes("sao paulo")) {
+    cidadesAlvo = [{ uf: "SP", busca: "Sao Paulo", nome: "São Paulo" }, ...cidadesAlvo];
+  } else if (termoNorm.includes("maua")) {
+    cidadesAlvo = [{ uf: "SP", busca: "Maua", nome: "Mauá" }, ...cidadesAlvo];
+  } else if (termoNorm.includes("diadema")) {
+    cidadesAlvo = [{ uf: "SP", busca: "Diadema", nome: "Diadema" }, ...cidadesAlvo];
+  }
+
+  const respostas = await Promise.allSettled(
+    cidadesAlvo.map(async (cidade) => {
+      const url = `https://viacep.com.br/ws/${cidade.uf}/${encodeURIComponent(cidade.busca)}/${encodeURIComponent(nucleo)}/json/`;
+      const resp = await fetch(url, { signal: sinal });
+      if (!resp.ok) return [];
+      const lista = await resp.json();
+      return Array.isArray(lista) ? lista : [];
+    })
+  );
+
+  const vistos = new Set();
+  const itens = [];
+
+  respostas.forEach((res) => {
+    if (res.status !== "fulfilled") return;
+    res.value.forEach((item) => {
+      if (!item?.logradouro) return;
+      const chave = `${item.logradouro}|${item.bairro || ""}|${item.localidade || ""}`.toLowerCase();
+      if (vistos.has(chave)) return;
+      vistos.add(chave);
+
+      const localTexto = [
+        item.bairro,
+        item.localidade && item.uf ? `${item.localidade} - ${item.uf}` : item.localidade
+      ].filter(Boolean).join(", ");
+
+      itens.push({
+        titulo: item.logradouro,
+        subtitulo: item.cep ? `${localTexto} · CEP ${item.cep}` : localTexto,
+        logradouro: item.logradouro,
+        completo: `${item.logradouro} - ${localTexto}`,
+        temNumero: false
+      });
+    });
+  });
+
+  return itens.slice(0, 6);
+}
+
+async function buscarSugestoesEndereco(termo, sinal) {
+  const texto = String(termo || "").trim();
+  if (texto.length < 3) return [];
+
+  const cepMatch = texto.match(/\b(\d{5})-?(\d{3})\b/);
+  if (cepMatch) {
+    const porCep = await consultarViaCepPorCodigo(`${cepMatch[1]}${cepMatch[2]}`, sinal);
+    if (porCep.length > 0) return porCep;
+  }
+
+  const doGoogle = await consultarGooglePlacesSugestoes(texto);
+  if (doGoogle.length > 0) return doGoogle;
+
+  return consultarViaCepRuasABC(texto, sinal);
+}
+
+function configurarAutocompleteEndereco() {
+  const input = document.getElementById("endereco-cliente");
+  const lista = document.getElementById("endereco-sugestoes");
+  const spinner = document.getElementById("endereco-loading");
+  const dicaNumero = document.getElementById("dica-numero-endereco");
+
+  if (!input || !lista || !input.addEventListener) return;
+
+  let timerDebounce = null;
+  let controladorAtivo = null;
+  let sequencia = 0;
+  let sugestoesAtuais = [];
+  let indiceAtivo = -1;
+
+  const ocultarSugestoes = () => {
+    lista.hidden = true;
+    lista.innerHTML = "";
+    input.setAttribute?.("aria-expanded", "false");
+    sugestoesAtuais = [];
+    indiceAtivo = -1;
+  };
+
+  const atualizarDestaqueTeclado = () => {
+    const botoes = lista.querySelectorAll?.("[data-sugestao-idx]") || [];
+    botoes.forEach((btn, idx) => {
+      const ativo = idx === indiceAtivo;
+      btn.classList.toggle("is-highlighted", ativo);
+      btn.setAttribute("aria-selected", ativo ? "true" : "false");
+      if (ativo && btn.scrollIntoView) {
+        btn.scrollIntoView({ block: "nearest" });
+      }
+    });
+  };
+
+  const aplicarSugestao = (indice) => {
+    const item = sugestoesAtuais[indice];
+    if (!item) return;
+
+    const numeroDigitado = extrairNumeroDigitadoEndereco(input.value);
+    const { valor, cursorPos, faltaNumero } = formatarSugestaoComNumero(item, numeroDigitado);
+
+    input.value = valor;
+    if (input.dataset) {
+      input.dataset.formattedAddress = valor;
+    }
+
+    const avisoErro = document.getElementById("erro-endereco-cliente");
+    if (avisoErro) avisoErro.hidden = true;
+    if (dicaNumero) dicaNumero.hidden = !faltaNumero;
+
+    ocultarSugestoes();
+    input.focus?.();
+
+    if (typeof cursorPos === "number" && input.setSelectionRange) {
+      try {
+        input.setSelectionRange(cursorPos, cursorPos);
+      } catch (_) {}
+    }
+  };
+
+  const renderizarSugestoes = (itens) => {
+    sugestoesAtuais = itens;
+    indiceAtivo = -1;
+
+    if (!Array.isArray(itens) || itens.length === 0) {
+      ocultarSugestoes();
+      return;
+    }
+
+    lista.innerHTML = itens.map((item, idx) => `
+      <li role="option" aria-selected="false">
+        <button
+          type="button"
+          data-sugestao-idx="${idx}"
+          class="address-suggestion-btn"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B83B24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs sm:text-sm font-bold text-espresso-950 leading-snug">${escaparHtml(item.titulo)}</span>
+            ${item.subtitulo ? `<span class="block text-[11px] text-espresso-600 leading-snug mt-0.5">${escaparHtml(item.subtitulo)}</span>` : ""}
+          </span>
+        </button>
+      </li>
+    `).join("");
+
+    lista.hidden = false;
+    input.setAttribute?.("aria-expanded", "true");
+  };
+
+  input.addEventListener("input", () => {
+    if (input.dataset) delete input.dataset.formattedAddress;
+    const avisoErro = document.getElementById("erro-endereco-cliente");
+    if (avisoErro && input.value.trim()) avisoErro.hidden = true;
+
+    if (dicaNumero && /\d{1,5}/.test(input.value.replace(/\b\d{5}-?\d{3}\b/g, ""))) {
+      dicaNumero.hidden = true;
+    }
+
+    if (timerDebounce) clearTimeout(timerDebounce);
+    if (controladorAtivo) controladorAtivo.abort();
+
+    const termo = input.value.trim();
+    if (termo.length < 3) {
+      if (spinner) spinner.hidden = true;
+      ocultarSugestoes();
+      return;
+    }
+
+    timerDebounce = setTimeout(async () => {
+      const reqAtual = ++sequencia;
+      controladorAtivo = typeof AbortController !== "undefined" ? new AbortController() : null;
+      if (spinner) spinner.hidden = false;
+
+      try {
+        const resultados = await buscarSugestoesEndereco(termo, controladorAtivo?.signal);
+        if (reqAtual !== sequencia) return;
+        renderizarSugestoes(resultados);
+      } catch (err) {
+        if (err?.name !== "AbortError" && reqAtual === sequencia) {
+          ocultarSugestoes();
+        }
+      } finally {
+        if (reqAtual === sequencia && spinner) {
+          spinner.hidden = true;
+        }
+      }
+    }, 240);
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (lista.hidden || sugestoesAtuais.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      indiceAtivo = (indiceAtivo + 1) % sugestoesAtuais.length;
+      atualizarDestaqueTeclado();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      indiceAtivo = indiceAtivo <= 0 ? sugestoesAtuais.length - 1 : indiceAtivo - 1;
+      atualizarDestaqueTeclado();
+    } else if (event.key === "Enter" && indiceAtivo >= 0) {
+      event.preventDefault();
+      aplicarSugestao(indiceAtivo);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      ocultarSugestoes();
+    }
+  });
+
+  lista.addEventListener("mousedown", (event) => {
+    // Evita perder o foco do input antes do clique na sugestão ser processado
+    event.preventDefault();
+  });
+
+  lista.addEventListener("click", (event) => {
+    const btn = event.target.closest?.("[data-sugestao-idx]");
+    if (!btn) return;
+    aplicarSugestao(Number(btn.dataset.sugestaoIdx));
+  });
+
+  input.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (document.activeElement && lista.contains?.(document.activeElement)) return;
+      ocultarSugestoes();
+    }, 150);
+  });
 }
 
 async function inicializarAutocomplete() {
-  const autocompleteElement = document.getElementById("endereco-cliente");
+  await garantirBibliotecaGooglePlaces();
+}
 
-  if (autocompleteElement) {
-    // Importa a nova biblioteca de mapas
-    const { PlaceAutocompleteElement } = await google.maps.importLibrary("places");
-
-    // Escuta quando o usuário escolhe um endereço sugerido
-    autocompleteElement.addEventListener("gmp-placeselect", async (event) => {
-      const place = event.place;
-      
-      // Busca os detalhes e formata o endereço
-      await place.fetchFields({ fields: ["formattedAddress"] });
-
-      // Atualiza o valor para salvar no seu formulário
-      autocompleteElement.value = place.formattedAddress;
-    });
+if (typeof window !== "undefined") {
+  window.__ativarGooglePlaces = inicializarAutocomplete;
+  if (!window.gm_authFailure) {
+    window.gm_authFailure = () => {
+      window.__gmapsAuthFailed = true;
+    };
+  }
+  if (window.__gmapsReady) {
+    inicializarAutocomplete();
   }
 }

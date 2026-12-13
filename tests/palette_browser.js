@@ -15,26 +15,26 @@
     return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
   }).reduce((sum, x, i) => sum + x * [.2126, .7152, .0722][i], 0);
   const contrast = (foreground, background) => {
-    const values = [luminance(foreground), luminance(background)].sort((a,b) => b-a);
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     return (values[0] + .05) / (values[1] + .05);
   };
   for (const [selector, background] of [
-    ['#cardapio-grid .card-body p', '#fff'],
-    ['#cardapio-grid .text-terracotta-600', '#fff'],
+    ['#cardapio-grid .menu-card p', '#FFFFFF'],
+    ['#cardapio-grid .menu-card .tabular-nums', '#FFFFFF'],
     ['#cardapio-grid button[data-action="add"]', null],
-    ['footer p', '#7C2D12'],
-    ['footer dd', '#864024'],
+    ['footer p', '#1F1915'],
+    ['footer dd', '#1F1915'],
     ['footer [data-status-funcionamento]', null],
-    ['#bottom-bar .btn', null]
+    ['#bottom-bar #btn-bottombar-carrinho', null]
   ]) {
     const element = document.querySelector(selector);
     const style = getComputedStyle(element);
     const ratio = contrast(style.color, background || style.backgroundColor);
     check('AA contrast ' + selector, ratio >= 4.5, Number(ratio.toFixed(2)));
   }
-  check('page option 1', getComputedStyle(document.body).backgroundColor === 'rgb(255, 248, 242)');
-  check('footer option 1', getComputedStyle(document.querySelector('footer')).backgroundColor === 'rgb(124, 45, 18)');
-  check('subfooter option 1', getComputedStyle(document.querySelector('footer > div:last-child')).backgroundColor === 'rgb(106, 37, 15)');
+  check('page warm cream #FAF6F0', getComputedStyle(document.body).backgroundColor === 'rgb(250, 246, 240)');
+  check('footer espresso #1F1915', getComputedStyle(document.querySelector('footer')).backgroundColor === 'rgb(31, 25, 21)');
+  check('subfooter roasted #17120F', getComputedStyle(document.querySelector('footer > div:last-child')).backgroundColor === 'rgb(23, 18, 15)');
   check('no horizontal overflow', document.documentElement.scrollWidth <= innerWidth);
   return results;
 })();

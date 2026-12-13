@@ -16,7 +16,7 @@ class LinkTests(unittest.TestCase):
     def test_legacy_redirects(self):
         config=ROOT / 'vercel.json'
         self.assertTrue(config.exists(), 'Missing legacy redirects')
-        routes=json.loads(config.read_text())['routes']
+        routes=json.loads(config.read_text(encoding='utf-8'))['routes']
         self.assertIn({'handle':'filesystem'}, routes)
         self.assertEqual(routes[-1]['dest'], '/api/legacy-redirect')
         self.assertEqual(routes[-1]['methods'], ['GET', 'HEAD'])
@@ -25,11 +25,11 @@ class LinkTests(unittest.TestCase):
         failures=[]
         for page in [*ROOT.glob('*.html'), *ROOT.glob('produtos/*.html')]:
             if page.name == 'produto-template.html': continue
-            parser=Links(); parser.feed(page.read_text())
+            parser=Links(); parser.feed(page.read_text(encoding='utf-8'))
             for link in parser.links:
-                dest=urlsplit(urljoin('https://www.laempanadas.com.br/'+str(page.relative_to(ROOT)),link))
+                dest=urlsplit(urljoin('https://www.laempanadas.com.br/'+page.relative_to(ROOT).as_posix(),link))
                 if dest.hostname not in ('www.laempanadas.com.br','laempanadas.com.br'): continue
                 target=ROOT / (unquote(dest.path).lstrip('/') or 'index.html')
-                if not target.is_file(): failures.append((str(page.relative_to(ROOT)),link))
+                if not target.is_file(): failures.append((page.relative_to(ROOT).as_posix(),link))
         self.assertEqual(failures, [], str(failures[:12]))
 if __name__ == '__main__': unittest.main(verbosity=2)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,20 +10,21 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://www.laempanadas.com.br/">
   <meta name="language" content="pt-BR">
+  <meta name="theme-color" content="#B83B24">
 
   <!-- Preload do LCP Banner -->
   <link rel="preload" as="image" href="assets/js/img/COMBO_4_OVOMALTINE.webp" fetchpriority="high">
 
-  <!-- CSS compilado localmente: Tailwind + DaisyUI -->
+  <!-- CSS compilado localmente -->
   <link rel="stylesheet" href="assets/css/styles.min.css">
 
   <!-- Fontes Google Otimizadas (Não bloqueante) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </noscript>
 
   <!-- Open Graph -->
@@ -45,20 +46,14 @@
   <!-- Bibliotecas não bloqueantes -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
   <script src="https://unpkg.com/lucide@latest" defer></script>
-   
-    <!-- Bibliotecas não bloqueantes -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-  <script src="https://unpkg.com/lucide@latest" defer></script>
-  
+  <script>
+    window.gm_authFailure = function() { window.__gmapsAuthFailed = true; };
+    window.inicializarAutocomplete = function() {
+      window.__gmapsReady = true;
+      if (typeof window.__ativarGooglePlaces === 'function') window.__ativarGooglePlaces();
+    };
+  </script>
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCiwED8BFzPqlbIcBciW1XeZ6NKAVr-gJ4&libraries=places&v=weekly&callback=inicializarAutocomplete" async defer></script>
-
-  <style>
-  /* Faz as sugestões de endereços ficarem por cima do modal do carrinho */
-  .pac-container {
-    z-index: 99999 !important;
-  }
-</style>
-
 
   <!-- Dados estruturados: restaurante -->
   <script type="application/ld+json">
@@ -164,438 +159,1090 @@
   </script>
 </head>
 
-<body class="bg-orange-50/40 text-gray-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <div class="sticky top-0 z-50 bg-white border-b border-orange-100 shadow-sm">
-    <div class="max-w-7xl mx-auto">
-      <header class="navbar px-4 py-2 bg-white min-h-[64px]" role="banner">
-        <div class="flex-1 flex items-center gap-3">
+  <!-- Cabeçalho Sticky: Bodegón Contemporâneo -->
+  <div class="site-header-wrap">
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] sm:h-[73px] flex items-center justify-between gap-3" role="banner">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#sobre" class="shrink-0 focus-visible:rounded-lg" aria-label="La Empanadas - Início">
           <img
             src="assets/js/img/logo-la-empanadas.webp"
             alt="Logo La Empanadas"
             width="120"
             height="55"
-            class="w-[100px] sm:w-[120px] h-auto object-contain shrink-0 aspect-[120/55]"
+            class="w-[96px] sm:w-[114px] h-auto object-contain aspect-[120/55]"
             fetchpriority="high"
           >
+        </a>
 
-          <div>
-            <h1 class="text-lg font-bold text-gray-900 leading-none">La Empanadas</h1>
-            <span data-status-funcionamento class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 mt-1 w-fit">
-              <span data-status-dot class="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold text-espresso-950 leading-none tracking-tight">La Empanadas</h1>
+            <span data-status-funcionamento class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span data-status-dot class="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
               <span data-status-texto>Aberto agora</span>
             </span>
-            <span class="block text-[11px] text-gray-600 mt-1 leading-tight">Seg–Qui: 18h às 22h</span>
-            <span class="block text-[11px] text-gray-600 leading-tight">Sex–Dom: 18h às 23h</span>
           </div>
+          <p class="text-[11px] text-espresso-600 mt-1 truncate hidden sm:block">
+            Padaria artesanal portenha · Santo André · Seg–Qui 18h–22h · Sex–Dom 18h–23h
+          </p>
         </div>
+      </div>
 
-        <div class="flex-none">
-          <button id="btn-abrir-carrinho" class="btn btn-ghost btn-circle relative w-11 h-11 min-h-11 touch-target" aria-label="Abrir carrinho">
-            <i data-lucide="shopping-basket" class="w-6 h-6 inline-block text-gray-700"></i>
-            <span id="badge-cart" class="badge badge-sm bg-terracotta-500 border-none text-white absolute top-1 right-1 hidden">0</span>
-          </button>
-        </div>
-      </header>
-    </div>
+      <!-- Atalhos rápidos Desktop -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-espresso-700" aria-label="Navegação principal">
+        <a href="#cardapio-combos" class="hover:text-brand-500 transition-colors">Combos</a>
+        <a href="#cardapio-empanadas-salgadas" class="hover:text-brand-500 transition-colors">Salgadas</a>
+        <a href="#cardapio-empanadas-doces" class="hover:text-brand-500 transition-colors">Doces</a>
+        <a href="#cardapio-bebidas" class="hover:text-brand-500 transition-colors">Bebidas</a>
+        <a href="#faq" class="hover:text-brand-500 transition-colors">Dúvidas</a>
+        <a href="#contato" class="hover:text-brand-500 transition-colors">Localização</a>
+      </nav>
+
+      <!-- Botão Sacola -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-abrir-carrinho"
+          type="button"
+          class="relative inline-flex items-center gap-2.5 h-11 px-3.5 sm:px-4 rounded-full bg-espresso-950 hover:bg-espresso-800 text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer touch-target shadow-sm"
+          aria-label="Abrir carrinho"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span data-header-total class="tabular-nums">Sacola</span>
+          <span id="badge-cart" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-brand-500 text-white text-[11px] font-extrabold tabular-nums hidden">0</span>
+        </button>
+      </div>
+    </header>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 pt-4 pb-12 flex-grow w-full" role="main">
-    <div class="home-opening">
-    <section id="sobre" class="home-intro home-hero-copy" aria-labelledby="sobre-title">
-      <h2 id="sobre-title">Empanadas argentinas assadas diariamente</h2>
-      <p class="home-support">Escolha seus sabores e finalize seu pedido pelo WhatsApp.</p>
-      <p class="home-location">Delivery e retirada em Santo André</p>
-      <nav class="home-actions" aria-label="Ações rápidas">
-        <a href="#cardapio-grid" class="btn bg-terracotta-500 text-white border-none rounded-xl">Ver cardápio</a>
-        <a href="https://api.whatsapp.com/send?phone=551126690644&text=Ol%C3%A1%2C%20quero%20fazer%20um%20pedido%20na%20La%20Empanadas." target="_blank" rel="noopener noreferrer" class="home-whatsapp">Pedir no WhatsApp</a>
-      </nav>
-      <div id="horario-title" class="home-hours" aria-label="Horário de atendimento">
-        <p>Segunda a quinta: 18h às 22h</p>
-        <p>Sexta, sábado e domingo: 18h às 23h</p>
-      </div>
-    </section>
-    <div class="max-w-2xl mx-auto w-full">
-    <section id="carousel-track" class="carousel w-full rounded-2xl h-44 md:h-64 shadow-md mb-8 relative overflow-hidden" aria-label="Promoções">
-      <div id="slide1" class="carousel-item relative w-full h-full">
-        <img src="assets/js/img/COMBO_4_OVOMALTINE.webp" width="448" height="176" class="w-full h-full object-cover brightness-[0.7]" alt="Combo 4 Empanadas mais Tortinha de Ovomaltine" fetchpriority="high" decoding="async">
-        <div class="absolute inset-0 p-5 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
-          <span class="badge bg-terracotta-500 border-none text-white text-xs font-bold mb-1">PROMOÇÃO</span>
-          <h2 class="text-lg font-bold">Combo Ovomaltine</h2>
-          <p class="text-xs opacity-90">4 Empanadas + Tortinha de Ovomaltine por R$ 69,00 com Frete Grátis.</p>
-          <a href="#combo-quatro-ovomaltine" class="btn btn-sm bg-white text-gray-900 border-none mt-2 w-fit">Peça agora</a>
-        </div>
-        <div class="absolute flex justify-between -translate-y-1/2 left-5 right-5 top-1/2">
-          <a href="#slide2" class="btn btn-circle btn-xs bg-white/30 border-none text-white hover:bg-white/50" aria-label="Ir para próxima promoção">❯</a>
-        </div>
-      </div>
+  <main class="flex-grow w-full" role="main">
 
-      <div id="slide2" class="carousel-item relative w-full h-full">
-        <img src="assets/js/img/COMBO-4-EMPANADAS-CHEESECAKE-_1_.webp" width="448" height="176" class="w-full h-full object-cover brightness-[0.7]" alt="Combo 4 Empanadas mais Cheesecake" loading="lazy" decoding="async">
-        <div class="absolute inset-0 p-5 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
-          <span class="badge bg-terracotta-500 border-none text-white text-xs font-bold mb-1">PROMOÇÃO</span>
-          <h2 class="text-lg font-bold">Combo Cheesecake</h2>
-          <p class="text-xs opacity-90">4 Empanadas + Cheesecake por R$ 69,00 com Frete Grátis.</p>
-          <a href="#combo-quatro-cheesecake" class="btn btn-sm bg-white text-gray-900 border-none mt-2 w-fit">Peça agora</a>
-        </div>
-        <div class="absolute flex justify-between -translate-y-1/2 left-5 right-5 top-1/2">
-          <a href="#slide1" class="btn btn-circle btn-xs bg-white/30 border-none text-white hover:bg-white/50" aria-label="Ir para promoção anterior">❮</a>
-        </div>
-      </div>
-    </section>
-    </div>
-    </div>
+    <!-- DOBRA INICIAL (HERO): FOCO EM COMER COM OS OLHOS -->
+    <div class="bg-gradient-to-b from-[#FFFDF9] via-[#FCF8F2] to-[#FAF6F0] border-b border-espresso-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-8 lg:py-11">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
 
-      <nav id="categorias-container" class="flex flex-row flex-nowrap gap-2 overflow-x-auto pb-3 pt-1 px-4 scrollbar-none bg-white scroll-smooth min-h-[45px]" aria-label="Categorias do cardápio">
-        <button data-categoria-filtro="todos" aria-pressed="true" class="btn btn-sm min-h-11 rounded-full px-5 border-none shrink-0 bg-terracotta-500 text-white shadow-sm">Todas</button>
-        <button data-categoria-filtro="salgada" aria-pressed="false" class="btn btn-sm min-h-11 rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Empanadas Salgadas</button>
-        <button data-categoria-filtro="doce" aria-pressed="false" class="btn btn-sm min-h-11 rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Empanadas Doces</button>
-        <button data-categoria-filtro="combo" aria-pressed="false" class="btn btn-sm min-h-11 rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Combos</button>
-        <button data-categoria-filtro="bebida" aria-pressed="false" class="btn btn-sm min-h-11 rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Bebidas</button>
-        <button data-categoria-filtro="vinho" aria-pressed="false" class="btn btn-sm min-h-11 rounded-full px-5 border-none shrink-0 bg-gray-100 text-gray-700">Vinhos</button>
-      </nav>
-
-    <section id="cardapio" class="scroll-mt-36" aria-labelledby="cardapio-title">
-      <h2 id="cardapio-title" class="text-xl md:text-2xl font-bold text-gray-900 mb-4 md:mb-6">Cardápio</h2>
-
-      <div id="cardapio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 scroll-mt-36" aria-live="polite">
-
-        <!-- Combos -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-combos" data-categoria="combo">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_combo_coca_600ml.webp" alt="Combo Coca-Cola" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo Coca-Cola</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Contém 4 Empanadas à sua escolha + 1 Refrigerante Coca-Cola de 600ml.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 62.90</span><div class="flex items-center gap-2" id="controls-combo-coca" data-item-id="combo_coca"><button data-action="add" data-id="combo_coca" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="combo">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanadas_combo_8.webp" alt="Combo Família com 8 Empanadas Assadas" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo Família (8 Empanadas Assadas)</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">8 empanadas assadas à sua escolha para dividir com quem você gosta.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 102.00</span><div class="flex items-center gap-2" id="controls-combo-familia" data-item-id="combo_familia"><button data-action="add" data-id="combo_familia" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="combo">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanadas_combo_4.webp" alt="Combo 4 Empanadas" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo 4 Empanadas</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Leve 4 empanadas assadas de qualquer sabor com preço promocional.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 52.90</span><div class="flex items-center gap-2" id="controls-combo-quatro" data-item-id="combo_quatro"><button data-action="add" data-id="combo_quatro" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article id="combo-quatro-ovomaltine" class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="combo">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
-            <img src="assets/js/img/COMBO_4_OVOMALTINE.webp" alt="Combo 4 Empanadas mais Tortinha de Ovomaltine" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
-          </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo 4 Empanadas + Tortinha de Ovomaltine</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Leve 4 empanadas assadas de qualquer sabor com preço promocional + Tortinha de Ovomaltine.</p>
+          <!-- Coluna Esquerda: Headline Editorial, Prova Rápida & CTA Direto -->
+          <section id="sobre" class="lg:col-span-5 space-y-4 sm:space-y-5" aria-labelledby="sobre-title">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-oven-50 border border-oven-100 text-espresso-900 text-xs font-bold tracking-tight">
+              <span class="w-2 h-2 rounded-full bg-brand-500 shrink-0" aria-hidden="true"></span>
+              <span>Artesanais · Assadas na hora · Santo André</span>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 69.00</span>
+
+            <h2 id="sobre-title" class="font-display-accent font-semibold text-3xl sm:text-4xl lg:text-[2.7rem] text-espresso-950 leading-[1.08]">
+              Empanadas argentinas assadas na hora, <span class="italic text-brand-500">douradas e recheadas de ponta a ponta.</span>
+            </h2>
+
+            <p class="text-sm sm:text-base text-espresso-700 leading-relaxed max-w-xl">
+              Massa leve de forno, nunca frita, com recheio farto e suculento. Escolha seus sabores ou monte um combo em segundos e envie seu pedido direto pelo WhatsApp.
+            </p>
+
+            <div class="flex flex-wrap gap-2 text-xs font-semibold text-espresso-700">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-espresso-200/80">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B83B24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Delivery e retirada no Campestre
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-espresso-200/80">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C6832B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Pix, Cartão ou Dinheiro
+              </span>
+            </div>
+
+            <nav class="flex flex-wrap items-center gap-3 pt-1" aria-label="Ações rápidas">
+              <a href="#cardapio-grid" class="btn-brand text-sm sm:text-base px-6 py-3.5">
+                <span>Ver cardápio e pedir</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+              </a>
+              <a
+                href="https://api.whatsapp.com/send?phone=551126690644&text=Ol%C3%A1%2C%20quero%20fazer%20um%20pedido%20na%20La%20Empanadas."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-2xl bg-[#FFFDF9] hover:bg-white text-espresso-950 border border-espresso-200 hover:border-espresso-300 font-bold text-sm transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                <span>Pedir no WhatsApp</span>
+              </a>
+            </nav>
+
+            <div id="horario-title" class="pt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-espresso-600 font-medium" aria-label="Horário de atendimento">
+              <p>Segunda a quinta: 18h às 22h</p>
+              <span class="hidden sm:inline text-espresso-300" aria-hidden="true">•</span>
+              <p>Sexta, sábado e domingo: 18h às 23h</p>
+            </div>
+          </section>
+
+          <!-- Coluna Direita: Fotografia Real em Destaque + Recheios para Adicionar em 1 Toque -->
+          <div class="lg:col-span-7 space-y-3.5">
+
+            <!-- Carrossel Promocional com Fotografia Viva -->
+            <section
+              id="carousel-track"
+              class="promo-carousel w-full rounded-3xl h-64 sm:h-80 lg:h-[22.5rem] relative overflow-hidden bg-espresso-100"
+              aria-label="Promoções em destaque"
+            >
+              <!-- Slide 1 -->
+              <div id="slide1" class="promo-slide h-full">
+                <img
+                  src="assets/js/img/COMBO_4_OVOMALTINE.webp"
+                  width="720"
+                  height="420"
+                  class="food-image w-full h-full object-cover object-center"
+                  alt="Combo 4 Empanadas mais Tortinha de Ovomaltine"
+                  fetchpriority="high"
+                  decoding="async"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/85 via-espresso-950/20 to-transparent flex flex-col justify-between p-4 sm:p-6">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500 text-white text-xs font-extrabold tracking-wide shadow-sm">
+                      DESTAQUE · FRETE GRÁTIS
+                    </span>
+                    <span class="px-3 py-1 rounded-full bg-[#FFFDF9]/95 text-espresso-950 font-extrabold text-sm tabular-nums shadow-sm">
+                      R$ 69,00
+                    </span>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div class="text-white max-w-md">
+                      <h2 class="font-display-accent font-semibold text-xl sm:text-2xl leading-tight">Combo 4 Empanadas + Ovomaltine</h2>
+                      <p class="text-xs sm:text-sm text-white/90 mt-0.5">4 sabores à sua escolha + Tortinha cremosa de Ovomaltine com Frete Grátis.</p>
+                    </div>
+                    <a
+                      href="#combo-quatro-ovomaltine"
+                      class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#FFFDF9] hover:bg-white text-espresso-950 font-extrabold text-xs sm:text-sm shrink-0 w-fit shadow-md transition-transform active:scale-95"
+                    >
+                      <span>Montar combo</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                  </div>
+                </div>
+                <div class="absolute right-3.5 top-1/2 -translate-y-1/2">
+                  <a href="#slide2" class="w-11 h-11 rounded-full bg-[#FFFDF9]/90 hover:bg-white text-espresso-950 grid place-items-center shadow-md transition-colors touch-target" aria-label="Ir para próxima promoção">❯</a>
+                </div>
+              </div>
+
+              <!-- Slide 2 -->
+              <div id="slide2" class="promo-slide h-full">
+                <img
+                  src="assets/js/img/COMBO-4-EMPANADAS-CHEESECAKE-_1_.webp"
+                  width="720"
+                  height="420"
+                  class="food-image w-full h-full object-cover object-center"
+                  alt="Combo 4 Empanadas mais Cheesecake de Frutas Vermelhas"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/85 via-espresso-950/20 to-transparent flex flex-col justify-between p-4 sm:p-6">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500 text-white text-xs font-extrabold tracking-wide shadow-sm">
+                      DESTAQUE · FRETE GRÁTIS
+                    </span>
+                    <span class="px-3 py-1 rounded-full bg-[#FFFDF9]/95 text-espresso-950 font-extrabold text-sm tabular-nums shadow-sm">
+                      R$ 69,00
+                    </span>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div class="text-white max-w-md">
+                      <h2 class="font-display-accent font-semibold text-xl sm:text-2xl leading-tight">Combo 4 Empanadas + Cheesecake</h2>
+                      <p class="text-xs sm:text-sm text-white/90 mt-0.5">4 sabores à sua escolha + Cheesecake de Frutas Vermelhas com Frete Grátis.</p>
+                    </div>
+                    <a
+                      href="#combo-quatro-cheesecake"
+                      class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#FFFDF9] hover:bg-white text-espresso-950 font-extrabold text-xs sm:text-sm shrink-0 w-fit shadow-md transition-transform active:scale-95"
+                    >
+                      <span>Montar combo</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                  </div>
+                </div>
+                <div class="absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <a href="#slide1" class="w-11 h-11 rounded-full bg-[#FFFDF9]/90 hover:bg-white text-espresso-950 grid place-items-center shadow-md transition-colors touch-target" aria-label="Ir para promoção anterior">❮</a>
+                </div>
+              </div>
+            </section>
+
+            <!-- Faixa de Desejo Imediato: Recheios reais por dentro em 1 toque (raios concêntricos rounded-2xl p-2 -> rounded-lg) -->
+            <div id="hero-sabores-destaque" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" aria-label="Sabores mais pedidos para adicionar em um toque">
+              <button
+                type="button"
+                data-quick-add="emp_hamburguer"
+                class="group flex items-center gap-2.5 min-h-[58px] p-2 rounded-2xl bg-[#FFFDF9] hover:bg-white border border-espresso-200/80 hover:border-brand-500 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 cursor-pointer"
+              >
+                <img src="assets/js/img/empanada_bacon_cheesburguer.webp" alt="Interior da Empanada Bacon Cheeseburger" width="48" height="48" class="photo-thumb w-11 h-11 rounded-lg object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                  <span class="block text-xs font-extrabold text-espresso-950 truncate group-hover:text-brand-600">Cheeseburger</span>
+                  <span class="block text-[11px] font-bold text-brand-600 tabular-nums">+ R$ 14,00</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-quick-add="emp_carne"
+                class="group flex items-center gap-2.5 min-h-[58px] p-2 rounded-2xl bg-[#FFFDF9] hover:bg-white border border-espresso-200/80 hover:border-brand-500 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 cursor-pointer"
+              >
+                <img src="assets/js/img/empanada_carne.webp" alt="Interior da Empanada Carne com Ovo" width="48" height="48" class="photo-thumb w-11 h-11 rounded-lg object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                  <span class="block text-xs font-extrabold text-espresso-950 truncate group-hover:text-brand-600">Carne c/ Ovo</span>
+                  <span class="block text-[11px] font-bold text-brand-600 tabular-nums">+ R$ 14,00</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-quick-add="empcalabresa"
+                class="group flex items-center gap-2.5 min-h-[58px] p-2 rounded-2xl bg-[#FFFDF9] hover:bg-white border border-espresso-200/80 hover:border-brand-500 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 cursor-pointer"
+              >
+                <img src="assets/js/img/empanada_calabresa.webp" alt="Interior da Empanada Calabresa com Cream Cheese" width="48" height="48" class="photo-thumb w-11 h-11 rounded-lg object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                  <span class="block text-xs font-extrabold text-espresso-950 truncate group-hover:text-brand-600">Calabresa</span>
+                  <span class="block text-[11px] font-bold text-brand-600 tabular-nums">+ R$ 14,00</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-quick-add="empchocolate"
+                class="group flex items-center gap-2.5 min-h-[58px] p-2 rounded-2xl bg-[#FFFDF9] hover:bg-white border border-espresso-200/80 hover:border-brand-500 text-left transition-[transform,border-color,background-color,box-shadow] duration-200 cursor-pointer"
+              >
+                <img src="assets/js/img/empanada_chocolate_morango.webp" alt="Interior da Empanada Chocolate com Morango" width="48" height="48" class="photo-thumb w-11 h-11 rounded-lg object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                  <span class="block text-xs font-extrabold text-espresso-950 truncate group-hover:text-brand-600">Choco Morango</span>
+                  <span class="block text-[11px] font-bold text-brand-600 tabular-nums">+ R$ 16,90</span>
+                </div>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA STICKY DE CATEGORIAS (1 TOQUE) + BUSCA RÁPIDA -->
+    <div class="category-sticky-bar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <nav
+          id="categorias-container"
+          class="flex flex-row flex-nowrap gap-2 overflow-x-auto scrollbar-none scroll-smooth py-0.5"
+          aria-label="Categorias do cardápio"
+        >
+          <button type="button" data-categoria-filtro="todos" aria-pressed="true" class="cat-pill shrink-0 is-active">Todas</button>
+          <button type="button" data-categoria-filtro="salgada" aria-pressed="false" class="cat-pill shrink-0">Salgadas</button>
+          <button type="button" data-categoria-filtro="doce" aria-pressed="false" class="cat-pill shrink-0">Doces</button>
+          <button type="button" data-categoria-filtro="combo" aria-pressed="false" class="cat-pill shrink-0">Combos</button>
+          <button type="button" data-categoria-filtro="bebida" aria-pressed="false" class="cat-pill shrink-0">Bebidas</button>
+          <button type="button" data-categoria-filtro="vinho" aria-pressed="false" class="cat-pill shrink-0">Vinhos</button>
+        </nav>
+
+        <!-- Busca Instantânea (>= 44px touch target) -->
+        <div class="relative w-full md:w-64 lg:w-72 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso-500 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            type="search"
+            id="busca-cardapio"
+            placeholder="Buscar sabor (ex: carne, queijo...)"
+            aria-label="Buscar sabor ou bebida no cardápio"
+            class="w-full h-11 min-h-[44px] pl-9 pr-11 rounded-full bg-[#FFFDF9] border border-espresso-200 text-xs sm:text-sm text-espresso-950 placeholder:text-espresso-500 focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+          >
+          <button
+            type="button"
+            id="limpar-busca-cardapio"
+            hidden
+            aria-label="Limpar busca"
+            class="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-espresso-600 hover:bg-espresso-100 grid place-items-center text-xs font-bold cursor-pointer"
+          >✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VITRINE GASTRONÔMICA: COMBOS EM DESTAQUE + CARDÁPIO COMPLETO -->
+    <section id="cardapio" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-14 scroll-mt-36" aria-labelledby="cardapio-title">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Fornadas diárias · Receita portenha</span>
+          <h2 id="cardapio-title" class="font-display-accent font-semibold text-2xl sm:text-3xl text-espresso-950 mt-0.5">Nosso Cardápio</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-espresso-600">Toque para adicionar à sacola e finalize em segundos no WhatsApp.</p>
+      </div>
+
+      <div id="cardapio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 scroll-mt-36" aria-live="polite">
+
+        <!-- ==================== SEÇÃO: COMBOS EM DESTAQUE ==================== -->
+        <div data-secao-categoria="combo" class="col-span-full pt-1 pb-2 flex flex-wrap items-end justify-between gap-2 border-b border-espresso-200/80">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-oven-600">Melhor custo-benefício</span>
+            <h3 class="font-display-accent font-semibold text-xl sm:text-2xl text-espresso-950">Combos em Destaque</h3>
+          </div>
+          <p class="text-xs text-espresso-600 font-medium">Você escolhe livremente todos os sabores das empanadas</p>
+        </div>
+
+        <article id="cardapio-combos" class="menu-card menu-card-combo flex flex-row md:flex-col" data-categoria="combo" data-preco-ref="R$ 102.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/combo-familia-8-empanadas-assadas-combo_familia.html" class="block w-full h-full" aria-label="Ver detalhes de Combo Família (8 Empanadas Assadas)">
+              <img src="assets/js/img/empanadas_combo_8.webp" alt="Combo Família com 8 Empanadas Assadas" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-espresso-950/85 text-[#FFFDF9] text-[10px] font-bold tracking-wide pointer-events-none">8 sabores · R$ 12,75/un</span>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Combo Família (8 Empanadas Assadas)</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">8 empanadas assadas à sua escolha para dividir com quem você gosta.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg sm:text-xl font-extrabold text-espresso-950 tabular-nums">R$ 102,00</span>
+              <div class="flex items-center gap-2" id="controls-combo-familia" data-item-id="combo_familia">
+                <button type="button" data-action="add" data-id="combo_familia" class="btn-add-card">Escolher sabores</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="combo-quatro-ovomaltine" class="menu-card menu-card-combo flex flex-row md:flex-col" data-categoria="combo" data-preco-ref="R$ 69.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/combo-4-empanadas-tortinha-de-ovomaltine-combo_quatro_ovomaltine.html" class="block w-full h-full" aria-label="Ver detalhes de Combo 4 Empanadas + Tortinha de Ovomaltine">
+              <img src="assets/js/img/COMBO_4_OVOMALTINE.webp" alt="Combo 4 Empanadas mais Tortinha de Ovomaltine" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-brand-500 text-white text-[10px] font-extrabold tracking-wide pointer-events-none">Frete Grátis</span>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Combo 4 Empanadas + Tortinha de Ovomaltine</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Leve 4 empanadas assadas de qualquer sabor com preço promocional + Tortinha de Ovomaltine.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg sm:text-xl font-extrabold text-espresso-950 tabular-nums">R$ 69,00</span>
               <div class="flex items-center gap-2" id="controls-combo-quatro-ovomaltine" data-item-id="combo_quatro_ovomaltine">
-                <button data-action="add" data-id="combo_quatro_ovomaltine" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="combo_quatro_ovomaltine" class="btn-add-card">Escolher sabores</button>
               </div>
             </div>
           </div>
         </article>
 
-        <article id="combo-quatro-cheesecake" class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="combo">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
-            <img src="assets/js/img/COMBO-4-EMPANADAS-CHEESECAKE-_1_.webp" alt="Combo 4 Empanadas mais Cheesecake de Frutas Vermelhas" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article id="combo-quatro-cheesecake" class="menu-card menu-card-combo flex flex-row md:flex-col" data-categoria="combo" data-preco-ref="R$ 69.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/combo-4-empanadas-cheesecake-de-frutas-vermelhas-combo_quatro_cheesecake.html" class="block w-full h-full" aria-label="Ver detalhes de Combo 4 Empanadas + Cheesecake de Frutas Vermelhas">
+              <img src="assets/js/img/COMBO-4-EMPANADAS-CHEESECAKE-_1_.webp" alt="Combo 4 Empanadas mais Cheesecake de Frutas Vermelhas" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-brand-500 text-white text-[10px] font-extrabold tracking-wide pointer-events-none">Frete Grátis</span>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Combo 4 Empanadas + Cheesecake de Frutas Vermelhas</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Leve 4 empanadas assadas de qualquer sabor com preço promocional + Cheesecake de Frutas Vermelhas.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Combo 4 Empanadas + Cheesecake de Frutas Vermelhas</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Leve 4 empanadas assadas de qualquer sabor com preço promocional + Cheesecake de Frutas Vermelhas.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 69.00</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg sm:text-xl font-extrabold text-espresso-950 tabular-nums">R$ 69,00</span>
               <div class="flex items-center gap-2" id="controls-combo-quatro-cheesecake" data-item-id="combo_quatro_cheesecake">
-                <button data-action="add" data-id="combo_quatro_cheesecake" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="combo_quatro_cheesecake" class="btn-add-card">Escolher sabores</button>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- Empanadas Doces -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-empanadas-doces" data-categoria="doce">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100">
-            <img src="assets/js/img/empanada_romeu.webp" alt="Empanada Romeu e Julieta" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card menu-card-combo flex flex-row md:flex-col" data-categoria="combo" data-preco-ref="R$ 52.90">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/combo-4-empanadas-combo_quatro.html" class="block w-full h-full" aria-label="Ver detalhes de Combo 4 Empanadas">
+              <img src="assets/js/img/empanadas_combo_4.webp" alt="Combo 4 Empanadas" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-oven-500 text-white text-[10px] font-extrabold tracking-wide pointer-events-none">Mais pedido</span>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
-            <div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada Romeu e Julieta</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Massa recheada com goiabada cascão e muçarela.</p></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.50</span><div class="flex items-center gap-2" id="controls-emp-romeu" data-item-id="emp_romeu"><button data-action="add" data-id="emp_romeu" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Combo 4 Empanadas</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Leve 4 empanadas assadas de qualquer sabor com preço promocional.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg sm:text-xl font-extrabold text-espresso-950 tabular-nums">R$ 52,90</span>
+              <div class="flex items-center gap-2" id="controls-combo-quatro" data-item-id="combo_quatro">
+                <button type="button" data-action="add" data-id="combo_quatro" class="btn-add-card">Escolher sabores</button>
+              </div>
+            </div>
           </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="doce">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_chocolate_morango.webp" alt="Empanada de Chocolate ao Leite com Morango" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Chocolate ao Leite com Morango</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Saborosa combinação de chocolate ao leite cremoso com pedaços de morango.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 16.90</span><div class="flex items-center gap-2" id="controls-emp-chocolate" data-item-id="empchocolate"><button data-action="add" data-id="empchocolate" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <!-- Empanadas Salgadas -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-empanadas-salgadas" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_queijo.webp" alt="Empanada de Queijo, Tomate, Manjericão e Orégano" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Queijo, Tomate, Manjericão e Orégano</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Leveza do estilo caprese com queijo, tomates frescos picados e manjericão aromático.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-queijo-tomate" data-item-id="emp_queijo_tomate"><button data-action="add" data-id="emp_queijo_tomate" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_queijo_cebola.webp" alt="Empanada de Queijo com Cebola Caramelizada" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Queijo com Cebola Caramelizada</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Contraste agridoce do queijo derretido com cebolas lentamente douradas.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-queijo-cebola" data-item-id="emp_queijo_cebola"><button data-action="add" data-id="emp_queijo_cebola" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_palmito.webp" alt="Empanada de Palmito" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Palmito</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Recheio cremoso com pedaços macios de palmito pupunha.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-palmito" data-item-id="emp_palmito"><button data-action="add" data-id="emp_palmito" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_carne.webp" alt="Empanada de Carne com Ovos" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Carne com Ovos</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Tradicional recheio de carne bovina moída com ovos cozidos picados.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-carne" data-item-id="emp_carne"><button data-action="add" data-id="emp_carne" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_frango_cheddar.webp" alt="Empanada de Frango com Espinafre e Cheddar" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Frango com Espinafre e Cheddar</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Combinação suave de peito de frango, folhas frescas de espinafre e cheddar.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-frango-espinafre-cheddar" data-item-id="emp_ Frango com Espinafre e Cheddar"><button data-action="add" data-id="emp_ Frango com Espinafre e Cheddar" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_espinafre.webp" alt="Empanada de Espinafre com Ricota e Tomate Seco" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Espinafre com Ricota e Tomate Seco</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Recheio vegetariano leve de espinafre fresco, ricota macia e tomate seco.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-espinafre-ricota-tomate-seco" data-item-id="emp_Espinafre com Ricota e Tomate Seco"><button data-action="add" data-id="emp_Espinafre com Ricota e Tomate Seco" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_escarola.webp" alt="Empanada de Escarola com Queijo" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Escarola com Queijo</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Escarola refogada no alho e azeite com uma generosa camada de queijo.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-escarola-queijo" data-item-id="emp_Escarola com Queijo"><button data-action="add" data-id="emp_Escarola com Queijo" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_bacon_cheesburguer.webp" alt="Empanada Bacon Cheeseburger" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada Bacon Cheeseburger</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Hambúrguer bovino, queijo derretido e pedaços crocantes de bacon frito.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-bacon-cheeseburger" data-item-id="emp_hamburguer"><button data-action="add" data-id="emp_hamburguer" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_calabresa.webp" alt="Empanada de Calabresa com Cream Cheese" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Calabresa com Cream Cheese</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Calabresa moída de alta qualidade unida à cremosidade do cream cheese.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-calabresa" data-item-id="empcalabresa"><button data-action="add" data-id="empcalabresa" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="salgada">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="assets/js/img/empanada_atum.webp" alt="Empanada de Atum com Queijo" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Empanada de Atum com Queijo</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Atum sólido conservado mesclado com queijo muçarela derretido.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 14.00</span><div class="flex items-center gap-2" id="controls-emp-atum" data-item-id="emp_Atum"><button data-action="add" data-id="emp_Atum" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
-        </article>
-
-        <!-- Bebidas -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-bebidas" data-categoria="bebida">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-stone-50 p-4">
-          <img src="assets/js/img/coca_cola_350ml.webp" alt="Coca-Cola Original 350ml" width="400" height="300" class="food-image object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card menu-card-combo flex flex-row md:flex-col" data-categoria="combo" data-preco-ref="R$ 62.90">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/combo-coca-cola-combo_coca.html" class="block w-full h-full" aria-label="Ver detalhes de Combo Coca-Cola">
+              <img src="assets/js/img/empanada_combo_coca_600ml.webp" alt="Combo Coca-Cola" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Coca-Cola Original 350ml</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Lata de 350ml de Coca-Cola sabor original gelada.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Combo Coca-Cola</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Contém 4 Empanadas à sua escolha + 1 Refrigerante Coca-Cola de 600ml.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 8.50</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg sm:text-xl font-extrabold text-espresso-950 tabular-nums">R$ 62,90</span>
+              <div class="flex items-center gap-2" id="controls-combo-coca" data-item-id="combo_coca">
+                <button type="button" data-action="add" data-id="combo_coca" class="btn-add-card">Escolher sabores</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ==================== SEÇÃO: EMPANADAS SALGADAS ==================== -->
+        <div data-secao-categoria="salgada" class="col-span-full pt-7 pb-2 flex flex-wrap items-end justify-between gap-2 border-b border-espresso-200/80">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Forno diário · Massa fina artesanal</span>
+            <h3 class="font-display-accent font-semibold text-xl sm:text-2xl text-espresso-950">Empanadas Salgadas</h3>
+          </div>
+          <p class="text-xs text-espresso-600 font-medium">Assadas na hora, com o sabor gravado na própria massa</p>
+        </div>
+
+        <article id="cardapio-empanadas-salgadas" class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-carne-com-ovo-emp_carne.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada Carne com Ovo">
+              <img src="assets/js/img/empanada_carne.webp" alt="Empanada de Carne com Ovos" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-espresso-950/80 text-[#FFFDF9] text-[10px] font-bold pointer-events-none">Clássica Portenha</span>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada Carne com Ovo</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Tradicional recheio de carne bovina moída com ovos cozidos picados.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-carne" data-item-id="emp_carne">
+                <button type="button" data-action="add" data-id="emp_carne" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-hamburguer-emp_hamburguer.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada Bacon Cheeseburger">
+              <img src="assets/js/img/empanada_bacon_cheesburguer.webp" alt="Empanada Bacon Cheeseburger" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-brand-500 text-white text-[10px] font-extrabold pointer-events-none">Mais pedida</span>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada Bacon Cheeseburger</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Hambúrguer bovino, queijo derretido e pedaços crocantes de bacon frito.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-bacon-cheeseburger" data-item-id="emp_hamburguer">
+                <button type="button" data-action="add" data-id="emp_hamburguer" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-calabresa-com-cream-cheese-empcalabresa.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Calabresa com Cream Cheese">
+              <img src="assets/js/img/empanada_calabresa.webp" alt="Empanada de Calabresa com Cream Cheese" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Calabresa com Cream Cheese</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Calabresa moída de alta qualidade unida à cremosidade do cream cheese.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-calabresa" data-item-id="empcalabresa">
+                <button type="button" data-action="add" data-id="empcalabresa" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-queijo-com-cebola-caramelizada-emp_queijo_cebola.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Queijo com Cebola Caramelizada">
+              <img src="assets/js/img/empanada_queijo_cebola.webp" alt="Empanada de Queijo com Cebola Caramelizada" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Queijo com Cebola Caramelizada</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Contraste agridoce do queijo derretido com cebolas lentamente douradas.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-queijo-cebola" data-item-id="emp_queijo_cebola">
+                <button type="button" data-action="add" data-id="emp_queijo_cebola" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-frango-com-espinafre-e-cheddar-emp_%20Frango%20com%20Espinafre%20e%20Cheddar.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Frango com Espinafre e Cheddar">
+              <img src="assets/js/img/empanada_frango_cheddar.webp" alt="Empanada de Frango com Espinafre e Cheddar" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Frango com Espinafre e Cheddar</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Combinação suave de peito de frango, folhas frescas de espinafre e cheddar.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-frango-espinafre-cheddar" data-item-id="emp_ Frango com Espinafre e Cheddar">
+                <button type="button" data-action="add" data-id="emp_ Frango com Espinafre e Cheddar" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-queijo-tomate-manjericao-e-oregano-emp_queijo_tomate.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Queijo, Tomate, Manjericão e Orégano">
+              <img src="assets/js/img/empanada_queijo.webp" alt="Empanada de Queijo, Tomate, Manjericão e Orégano" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Queijo, Tomate, Manjericão e Orégano</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Leveza do estilo caprese com queijo, tomates frescos picados e manjericão aromático.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-queijo-tomate" data-item-id="emp_queijo_tomate">
+                <button type="button" data-action="add" data-id="emp_queijo_tomate" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-palmito-emp_palmito.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Palmito">
+              <img src="assets/js/img/empanada_palmito.webp" alt="Empanada de Palmito" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Palmito</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Recheio cremoso com pedaços macios de palmito pupunha.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-palmito" data-item-id="emp_palmito">
+                <button type="button" data-action="add" data-id="emp_palmito" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-escarola-com-queijo-emp_Escarola%20com%20Queijo.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Escarola com Queijo">
+              <img src="assets/js/img/empanada_escarola.webp" alt="Empanada de Escarola com Queijo" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Escarola com Queijo</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Escarola refogada no alho e azeite com uma generosa camada de queijo.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-escarola-queijo" data-item-id="emp_Escarola com Queijo">
+                <button type="button" data-action="add" data-id="emp_Escarola com Queijo" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-espinafre-com-ricota-e-tomate-seco-emp_Espinafre%20com%20Ricota%20e%20Tomate%20Seco.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Espinafre com Ricota e Tomate Seco">
+              <img src="assets/js/img/empanada_espinafre.webp" alt="Empanada de Espinafre com Ricota e Tomate Seco" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Espinafre com Ricota e Tomate Seco</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Recheio vegetariano leve de espinafre fresco, ricota macia e tomate seco.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-espinafre-ricota-tomate-seco" data-item-id="emp_Espinafre com Ricota e Tomate Seco">
+                <button type="button" data-action="add" data-id="emp_Espinafre com Ricota e Tomate Seco" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="salgada" data-preco-ref="R$ 14.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-atum-com-queijo-emp_Atum.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Atum com Queijo">
+              <img src="assets/js/img/empanada_atum.webp" alt="Empanada de Atum com Queijo" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Atum com Queijo</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Atum sólido conservado mesclado com queijo muçarela derretido.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,00</span>
+              <div class="flex items-center gap-2" id="controls-emp-atum" data-item-id="emp_Atum">
+                <button type="button" data-action="add" data-id="emp_Atum" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ==================== SEÇÃO: EMPANADAS DOCES ==================== -->
+        <div data-secao-categoria="doce" class="col-span-full pt-7 pb-2 flex flex-wrap items-end justify-between gap-2 border-b border-espresso-200/80">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-oven-600">Sobremesas de forno</span>
+            <h3 class="font-display-accent font-semibold text-xl sm:text-2xl text-espresso-950">Empanadas Doces</h3>
+          </div>
+          <p class="text-xs text-espresso-600 font-medium">Servidas quentinhas com recheio cremoso derretendo</p>
+        </div>
+
+        <article id="cardapio-empanadas-doces" class="menu-card flex flex-row md:flex-col" data-categoria="doce" data-preco-ref="R$ 16.90">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-de-chocolate-ao-leite-com-morango-empchocolate.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada de Chocolate ao Leite com Morango">
+              <img src="assets/js/img/empanada_chocolate_morango.webp" alt="Empanada de Chocolate ao Leite com Morango" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada de Chocolate ao Leite com Morango</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Saborosa combinação de chocolate ao leite cremoso com pedaços de morango.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 16,90</span>
+              <div class="flex items-center gap-2" id="controls-emp-chocolate" data-item-id="empchocolate">
+                <button type="button" data-action="add" data-id="empchocolate" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="doce" data-preco-ref="R$ 14.50">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/empanada-romeu-e-julieta-emp_romeu.html" class="block w-full h-full" aria-label="Ver detalhes de Empanada Romeu e Julieta">
+              <img src="assets/js/img/empanada_romeu.webp" alt="Empanada Romeu e Julieta" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Empanada Romeu e Julieta</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Massa recheada com goiabada cascão e muçarela.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 14,50</span>
+              <div class="flex items-center gap-2" id="controls-emp-romeu" data-item-id="emp_romeu">
+                <button type="button" data-action="add" data-id="emp_romeu" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ==================== SEÇÃO: BEBIDAS ==================== -->
+        <div data-secao-categoria="bebida" class="col-span-full pt-7 pb-2 flex flex-wrap items-end justify-between gap-2 border-b border-espresso-200/80">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Para acompanhar</span>
+            <h3 class="font-display-accent font-semibold text-xl sm:text-2xl text-espresso-950">Bebidas Geladas</h3>
+          </div>
+          <p class="text-xs text-espresso-600 font-medium">Latas individuais, 600ml e tamanho família 2L</p>
+        </div>
+
+        <article id="cardapio-bebidas" class="menu-card flex flex-row md:flex-col" data-categoria="bebida" data-preco-ref="R$ 8.50">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-[#FFFDF9] p-4">
+            <a href="produtos/coca-cola-original-350ml-beb_coca_original_350.html" class="block w-full h-full" aria-label="Ver detalhes de Coca-Cola Original 350ml">
+              <img src="assets/js/img/coca_cola_350ml.webp" alt="Coca-Cola Original 350ml" width="400" height="300" class="food-image object-contain w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Coca-Cola Original 350ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Lata de 350ml de Coca-Cola sabor original gelada.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 8,50</span>
               <div class="flex items-center gap-2" id="controls-beb-coca-original-350" data-item-id="beb_coca_original_350">
-                <button data-action="add" data-id="beb_coca_original_350" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="beb_coca_original_350" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-stone-50 p-4">
-          <img src="assets/js/img/coca_cola_zero_350ml.webp" alt="Coca-Cola sem Açúcar 350ml" width="400" height="300" class="food-image object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="bebida" data-preco-ref="R$ 8.50">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-[#FFFDF9] p-4">
+            <a href="produtos/coca-cola-sem-acucar-350ml-beb_coca_zero_350.html" class="block w-full h-full" aria-label="Ver detalhes de Coca-Cola sem Açúcar 350ml">
+              <img src="assets/js/img/coca_cola_zero_350ml.webp" alt="Coca-Cola sem Açúcar 350ml" width="400" height="300" class="food-image object-contain w-full h-full" loading="lazy" decoding="async">
+            </a>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Coca-Cola sem Açúcar 350ml</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Lata de 350ml de Coca-Cola sabor zero açúcar gelada.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Coca-Cola sem Açúcar 350ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Lata de 350ml de Coca-Cola sabor zero açúcar gelada.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 8.50</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 8,50</span>
               <div class="flex items-center gap-2" id="controls-beb-coca-zero-350" data-item-id="beb_coca_zero_350">
-                <button data-action="add" data-id="beb_coca_zero_350" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="beb_coca_zero_350" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-stone-50 p-4">
-          <img src="assets/js/img/coca_cola_original_600ml.webp" alt="Coca-Cola Original 600ml" width="400" height="300" class="food-image object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="bebida" data-preco-ref="R$ 15.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-[#FFFDF9] p-4">
+            <a href="produtos/coca-cola-original-600ml-beb_coca_600.html" class="block w-full h-full" aria-label="Ver detalhes de Coca-Cola Original 600ml">
+              <img src="assets/js/img/coca_cola_original_600ml.webp" alt="Coca-Cola Original 600ml" width="400" height="300" class="food-image object-contain w-full h-full" loading="lazy" decoding="async">
+            </a>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Coca-Cola Original 600ml</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Garrafa de 600ml ideal para acompanhar sua empanada.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Coca-Cola Original 600ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Garrafa de 600ml ideal para acompanhar sua empanada.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 15.00</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 15,00</span>
               <div class="flex items-center gap-2" id="controls-beb-coca-600" data-item-id="beb_coca_600">
-                <button data-action="add" data-id="beb_coca_600" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="beb_coca_600" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-stone-50 p-4">
-          <img src="assets/js/img/coca_cola_zero_600ml.webp" alt="Coca-Cola Zero 600ml" width="400" height="300" class="food-image object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="bebida" data-preco-ref="R$ 15.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-[#FFFDF9] p-4">
+            <a href="produtos/coca-cola-zero-600ml-beb_coca_zero_600.html" class="block w-full h-full" aria-label="Ver detalhes de Coca-Cola Zero 600ml">
+              <img src="assets/js/img/coca_cola_zero_600ml.webp" alt="Coca-Cola Zero 600ml" width="400" height="300" class="food-image object-contain w-full h-full" loading="lazy" decoding="async">
+            </a>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Coca-Cola Zero 600ml</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Garrafa de 600ml de Coca-Cola sabor zero açúcar.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Coca-Cola Zero 600ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Garrafa de 600ml de Coca-Cola sabor zero açúcar.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 15.00</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 15,00</span>
               <div class="flex items-center gap-2" id="controls-beb-coca-zero-600" data-item-id="beb_coca_zero_600">
-                <button data-action="add" data-id="beb_coca_zero_600" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="beb_coca_zero_600" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-stone-50 p-4">
-          <img src="assets/js/img/coca_cola_original_2lts.webp" alt="Coca-Cola 2 litros" width="400" height="300" class="food-image object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="bebida" data-preco-ref="R$ 25.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-[#FFFDF9] p-4">
+            <a href="produtos/coca-cola-2l-beb_coca_2l.html" class="block w-full h-full" aria-label="Ver detalhes de Coca-Cola 2L">
+              <img src="assets/js/img/coca_cola_original_2lts.webp" alt="Coca-Cola 2 litros" width="400" height="300" class="food-image object-contain w-full h-full" loading="lazy" decoding="async">
+            </a>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Coca-Cola 2L</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Tamanho família. Garrafa de 2 litros.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Coca-Cola 2L</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Tamanho família. Garrafa de 2 litros.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 25.00</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 25,00</span>
               <div class="flex items-center gap-2" id="controls-beb-coca-2l" data-item-id="beb_coca_2l">
-                <button data-action="add" data-id="beb_coca_2l" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="beb_coca_2l" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="bebida">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-stone-50 p-4">
-          <img src="assets/js/img/coca_cola_zero_2lts.webp" alt="Coca-Cola zero 2 litros" width="400" height="300" class="food-image object-contain w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async">
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="bebida" data-preco-ref="R$ 25.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-[#FFFDF9] p-4">
+            <a href="produtos/coca-cola-zero-2l-beb_coca_zero_2l.html" class="block w-full h-full" aria-label="Ver detalhes de Coca-Cola zero 2L">
+              <img src="assets/js/img/coca_cola_zero_2lts.webp" alt="Coca-Cola zero 2 litros" width="400" height="300" class="food-image object-contain w-full h-full" loading="lazy" decoding="async">
+            </a>
           </figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2">
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Coca-Cola zero 2L</h3>
-              <p class="text-xs text-gray-500 mt-1 line-clamp-2">Tamanho família. Garrafa de 2 litros.</p>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Coca-Cola zero 2L</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Tamanho família. Garrafa de 2 litros.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <span class="text-lg font-bold text-terracotta-600">R$ 25.00</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 25,00</span>
               <div class="flex items-center gap-2" id="controls-beb-coca-zero-2l" data-item-id="beb_coca_zero_2l">
-                <button data-action="add" data-id="beb_coca_zero_2l" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button>
+                <button type="button" data-action="add" data-id="beb_coca_zero_2l" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- Vinhos -->
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" id="cardapio-vinhos" data-categoria="vinho">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho La Plata Branco Argentino 750ml" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Vinho La Plata Branco Argentino 750ml</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Vinho argentino branco jovem e refrescante, ideal para empanadas vegetarianas.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 55.90</span><div class="flex items-center gap-2" id="controls-vin-la-plata" data-item-id="vin_la_plata"><button data-action="add" data-id="vin_la_plata" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
+        <!-- ==================== SEÇÃO: VINHOS ==================== -->
+        <div data-secao-categoria="vinho" class="col-span-full pt-7 pb-2 flex flex-wrap items-end justify-between gap-2 border-b border-espresso-200/80">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-oven-600">Harmonização Argentina</span>
+            <h3 class="font-display-accent font-semibold text-xl sm:text-2xl text-espresso-950">Vinhos Argentinos</h3>
+          </div>
+          <p class="text-xs text-espresso-600 font-medium">Rótulos selecionados para acompanhar suas empanadas</p>
+        </div>
+
+        <article id="cardapio-vinhos" class="menu-card flex flex-row md:flex-col" data-categoria="vinho" data-preco-ref="R$ 79.90">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/vinho-tinto-argentino-san-telmo-malbec-750ml-vin_san_telmo.html" class="block w-full h-full" aria-label="Ver detalhes de Vinho Tinto Argentino San Telmo Malbec 750ml">
+              <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho Tinto Argentino San Telmo Malbec 750ml" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Vinho Tinto Argentino San Telmo Malbec 750ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Clássico Malbec de Mendoza de aroma frutado, perfeito com empanada de carne ou costela.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 79,90</span>
+              <div class="flex items-center gap-2" id="controls-vin-san-telmo" data-item-id="vin_san_telmo">
+                <button type="button" data-action="add" data-id="vin_san_telmo" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="vinho">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho Tinto Argentino San Telmo Malbec 750ml" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Vinho Tinto Argentino San Telmo Malbec 750ml</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Clássico Malbec de Mendoza de aroma frutado, perfeito com empanada de carne ou costela.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 79.90</span><div class="flex items-center gap-2" id="controls-vin-san-telmo" data-item-id="vin_san_telmo"><button data-action="add" data-id="vin_san_telmo" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="vinho" data-preco-ref="R$ 55.90">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/vinho-la-plata-branco-argentino-750ml-vin_la_plata.html" class="block w-full h-full" aria-label="Ver detalhes de Vinho La Plata Branco Argentino 750ml">
+              <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho La Plata Branco Argentino 750ml" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Vinho La Plata Branco Argentino 750ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Vinho argentino branco jovem e refrescante, ideal para empanadas vegetarianas.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 55,90</span>
+              <div class="flex items-center gap-2" id="controls-vin-la-plata" data-item-id="vin_la_plata">
+                <button type="button" data-action="add" data-id="vin_la_plata" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </article>
 
-        <article class="group card flex-row md:flex-col bg-white shadow-sm border border-orange-100 rounded-2xl overflow-hidden transition-[transform,box-shadow,border-color] duration-200 hover:shadow-md hover:-translate-y-0.5" data-categoria="vinho">
-          <figure class="relative shrink-0 w-24 sm:w-40 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-orange-100"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho Tinto Seco Argentino Cavic 750ml" width="400" height="300" class="food-image object-cover w-full h-full transition-transform duration-300 group-hover:scale-105" loading="lazy" decoding="async"></figure>
-          <div class="card-body p-3 sm:p-4 flex-1 min-w-0 justify-between gap-2"><div><h3 class="font-bold text-gray-900 text-sm md:text-base leading-tight">Vinho Tinto Seco Argentino Cavic 750ml</h3><p class="text-xs text-gray-500 mt-1 line-clamp-2">Vinho de mesa tinto seco argentino, fácil de beber no dia a dia.</p></div><div class="flex flex-wrap items-center justify-between gap-2 mt-auto"><span class="text-lg font-bold text-terracotta-600">R$ 40.00</span><div class="flex items-center gap-2" id="controls-vin-cavic" data-item-id="vin_cavic"><button data-action="add" data-id="vin_cavic" class="btn btn-sm h-10 min-h-10 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 active:scale-95">Adicionar</button></div></div></div>
+        <article class="menu-card flex flex-row md:flex-col" data-categoria="vinho" data-preco-ref="R$ 40.00">
+          <figure class="relative shrink-0 w-24 min-[380px]:w-28 sm:w-36 md:w-full aspect-square md:aspect-[4/3] overflow-hidden bg-espresso-100">
+            <a href="produtos/vinho-tinto-seco-argentino-cavic-750ml-vin_cavic.html" class="block w-full h-full" aria-label="Ver detalhes de Vinho Tinto Seco Argentino Cavic 750ml">
+              <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500&auto=format&fit=crop&q=60" alt="Vinho Tinto Seco Argentino Cavic 750ml" width="400" height="300" class="food-image object-cover w-full h-full" loading="lazy" decoding="async">
+            </a>
+          </figure>
+          <div class="p-3.5 sm:p-4 flex-1 min-w-0 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-espresso-950 text-sm sm:text-base leading-snug">Vinho Tinto Seco Argentino Cavic 750ml</h3>
+              <p class="text-xs text-espresso-600 mt-1 line-clamp-2 leading-relaxed">Vinho de mesa tinto seco argentino, fácil de beber no dia a dia.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-auto pt-1">
+              <span class="text-lg font-extrabold text-espresso-950 tabular-nums">R$ 40,00</span>
+              <div class="flex items-center gap-2" id="controls-vin-cavic" data-item-id="vin_cavic">
+                <button type="button" data-action="add" data-id="vin_cavic" class="btn-add-card">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </article>
+
+      </div>
+
+      <!-- Estado Vazio para Busca -->
+      <div id="cardapio-vazio" hidden class="text-center py-12 px-4 bg-[#FFFDF9] rounded-3xl border border-espresso-200 mt-4">
+        <p class="font-display-accent font-semibold text-lg text-espresso-950">Nenhum item encontrado para sua busca</p>
+        <p class="text-xs text-espresso-600 mt-1">Tente outro ingrediente ou veja todas as opções do nosso forno.</p>
+        <button type="button" id="btn-resetar-filtros" class="btn-brand mt-4 text-xs px-5 py-2.5">Ver todo o cardápio</button>
       </div>
     </section>
 
-    <section id="faq" class="max-w-3xl mx-auto mt-16 scroll-mt-36" aria-labelledby="faq-title">
-      <div class="text-center mb-6 md:mb-8">
-        <h2 id="faq-title" class="text-xl md:text-2xl font-bold text-gray-900">Perguntas frequentes</h2>
-        <p class="text-sm text-gray-600 mt-2">Tudo o que você precisa saber antes de pedir.</p>
+    <!-- DIFERENCIAIS ARTESANAIS DO FORNO -->
+    <section class="bg-[#FFFDF9] border-y border-espresso-200/70 py-12" aria-label="Diferenciais artesanais">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="flex items-start gap-4 p-5 rounded-2xl bg-espresso-50/70 border border-espresso-200/60">
+          <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-500 grid place-items-center shrink-0 font-extrabold text-lg" aria-hidden="true">🔥</div>
+          <div>
+            <h3 class="font-display-accent font-semibold text-lg text-espresso-950">100% Assadas na Hora</h3>
+            <p class="text-xs sm:text-sm text-espresso-600 mt-1 leading-relaxed">Nunca fritas. Nossa massa artesanal vai ao forno diariamente para chegar leve, dourada e sequinha.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 rounded-2xl bg-espresso-50/70 border border-espresso-200/60">
+          <div class="w-11 h-11 rounded-xl bg-oven-50 text-oven-600 grid place-items-center shrink-0 font-extrabold text-lg" aria-hidden="true">🥟</div>
+          <div>
+            <h3 class="font-display-accent font-semibold text-lg text-espresso-950">Recheio de Ponta a Ponta</h3>
+            <p class="text-xs sm:text-sm text-espresso-600 mt-1 leading-relaxed">Cada empanada traz o sabor gravado na massa e recheio farto com queijos selecionados, carnes e vegetais frescos.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 rounded-2xl bg-espresso-50/70 border border-espresso-200/60">
+          <div class="w-11 h-11 rounded-xl bg-oven-50 text-oven-600 grid place-items-center shrink-0 font-extrabold text-lg" aria-hidden="true">⚡</div>
+          <div>
+            <h3 class="font-display-accent font-semibold text-lg text-espresso-950">Pedido Direto, Sem Atrito</h3>
+            <p class="text-xs sm:text-sm text-espresso-600 mt-1 leading-relaxed">Sem criar conta ou baixar aplicativo. Monte sua sacola aqui no site e envie pronto para nosso WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 py-14 scroll-mt-36" aria-labelledby="faq-title">
+      <div class="text-center mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600">Tire suas dúvidas</span>
+        <h2 id="faq-title" class="font-display-accent font-semibold text-2xl sm:text-3xl text-espresso-950 mt-1">Perguntas frequentes</h2>
+        <p class="text-sm text-espresso-600 mt-2">Tudo o que você precisa saber antes de pedir.</p>
       </div>
 
       <div class="space-y-3">
-        <details class="faq-item group bg-white border border-orange-100 rounded-xl shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-orange-200 open:shadow-md open:border-orange-200">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 rounded-xl text-sm md:text-base font-semibold text-gray-900 hover:text-terracotta-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500 [&::-webkit-details-marker]:hidden">
+        <details class="faq-item group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl text-sm sm:text-base font-bold text-espresso-950 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
             Como faço meu pedido?
-            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-orange-50 text-terracotta-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-brand-50 text-brand-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </span>
           </summary>
-          <div class="px-5 pb-5 md:px-6 -mt-1 text-sm text-gray-700 leading-relaxed"><p>Escolha os itens do cardápio, abra o carrinho e finalize no WhatsApp.</p></div>
+          <div class="px-5 pb-5 sm:px-6 -mt-1 text-sm text-espresso-700 leading-relaxed"><p>Escolha os itens do cardápio, abra o carrinho e finalize no WhatsApp.</p></div>
         </details>
 
-        <details class="faq-item group bg-white border border-orange-100 rounded-xl shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-orange-200 open:shadow-md open:border-orange-200">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 rounded-xl text-sm md:text-base font-semibold text-gray-900 hover:text-terracotta-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500 [&::-webkit-details-marker]:hidden">
+        <details class="faq-item group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl text-sm sm:text-base font-bold text-espresso-950 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
             Qual o horário de atendimento?
-            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-orange-50 text-terracotta-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-brand-50 text-brand-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </span>
           </summary>
-          <div class="px-5 pb-5 md:px-6 -mt-1 text-sm text-gray-700 leading-relaxed"><p>Segunda a quinta, das 18h às 22h. Sexta, sábado e domingo, das 18h às 23h.</p></div>
+          <div class="px-5 pb-5 sm:px-6 -mt-1 text-sm text-espresso-700 leading-relaxed"><p>Segunda a quinta, das 18h às 22h. Sexta, sábado e domingo, das 18h às 23h.</p></div>
         </details>
 
-        <details class="faq-item group bg-white border border-orange-100 rounded-xl shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-orange-200 open:shadow-md open:border-orange-200">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 rounded-xl text-sm md:text-base font-semibold text-gray-900 hover:text-terracotta-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500 [&::-webkit-details-marker]:hidden">
+        <details class="faq-item group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl text-sm sm:text-base font-bold text-espresso-950 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
             O pedido é finalizado por onde?
-            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-orange-50 text-terracotta-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-brand-50 text-brand-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </span>
           </summary>
-          <div class="px-5 pb-5 md:px-6 -mt-1 text-sm text-gray-700 leading-relaxed"><p>O pedido segue para o WhatsApp para confirmação e finalização.</p></div>
+          <div class="px-5 pb-5 sm:px-6 -mt-1 text-sm text-espresso-700 leading-relaxed"><p>O pedido segue para o WhatsApp para confirmação e finalização.</p></div>
         </details>
 
-        <details class="faq-item group bg-white border border-orange-100 rounded-xl shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-orange-200 open:shadow-md open:border-orange-200">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 rounded-xl text-sm md:text-base font-semibold text-gray-900 hover:text-terracotta-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500 [&::-webkit-details-marker]:hidden">
+        <details class="faq-item group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl text-sm sm:text-base font-bold text-espresso-950 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
             Como funciona o pagamento do meu pedido?
-            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-orange-50 text-terracotta-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-brand-50 text-brand-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </span>
           </summary>
-          <div class="px-5 pb-5 md:px-6 -mt-1 text-sm text-gray-700 leading-relaxed"><p>O pagamento é 100% seguro e pode ser realizado online via <strong class="font-semibold text-gray-900">Mercado Pago</strong> (Pix ou Cartão de Crédito) ou finalizado diretamente pelo <strong class="font-semibold text-gray-900">WhatsApp</strong> com a nossa equipe.</p></div>
+          <div class="px-5 pb-5 sm:px-6 -mt-1 text-sm text-espresso-700 leading-relaxed"><p>O pagamento é 100% seguro e pode ser realizado online via <strong class="font-bold text-espresso-950">Mercado Pago</strong> (Pix ou Cartão de Crédito) ou finalizado diretamente pelo <strong class="font-bold text-espresso-950">WhatsApp</strong> com a nossa equipe.</p></div>
         </details>
 
-        <details class="faq-item group bg-white border border-orange-100 rounded-xl shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-orange-200 open:shadow-md open:border-orange-200">
-          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 rounded-xl text-sm md:text-base font-semibold text-gray-900 hover:text-terracotta-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500 [&::-webkit-details-marker]:hidden">
+        <details class="faq-item group">
+          <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 sm:px-6 sm:py-5 rounded-2xl text-sm sm:text-base font-bold text-espresso-950 hover:text-brand-600 [&::-webkit-details-marker]:hidden">
             Posso retirar o pedido no local?
-            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-orange-50 text-terracotta-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+            <span class="grid place-items-center shrink-0 w-8 h-8 rounded-full bg-brand-50 text-brand-600 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </span>
           </summary>
-          <div class="px-5 pb-5 md:px-6 -mt-1 text-sm text-gray-700 leading-relaxed"><p>Sim. Além do delivery, você pode retirar seu pedido na R. Marina, 474 - Campestre, Santo André - SP.</p></div>
+          <div class="px-5 pb-5 sm:px-6 -mt-1 text-sm text-espresso-700 leading-relaxed"><p>Sim. Além do delivery, você pode retirar seu pedido na R. Marina, 474 - Campestre, Santo André - SP.</p></div>
         </details>
       </div>
     </section>
   </main>
 
-  <div id="bottom-bar" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-orange-100 p-4 shadow-lg z-40 transition-transform transform translate-y-full">
-    <div class="flex items-center justify-between gap-4">
-      <div>
-        <span class="text-xs text-gray-500 uppercase tracking-wider block">Total sem taxa</span>
-        <span id="bottom-bar-total" class="text-xl font-bold text-gray-900 tabular-nums">R$ 0,00</span>
+  <!-- BARRA FLUTUANTE DE SACOLA NO POLEGAR (MOBILE & DESKTOP) -->
+  <div
+    id="bottom-bar"
+    class="fixed left-3 right-3 max-w-lg mx-auto bg-espresso-950 text-[#FFFDF9] px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border border-white/10 z-40 translate-y-full"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <span data-bottom-count class="text-[11px] font-bold uppercase tracking-wider text-brand-200 tabular-nums block">0 itens</span>
+        <div class="flex items-baseline gap-1.5">
+          <span id="bottom-bar-total" class="text-lg sm:text-xl font-extrabold text-white tabular-nums">R$ 0,00</span>
+          <span class="text-[11px] text-white/65 hidden sm:inline">subtotal</span>
+        </div>
       </div>
 
-      <button id="btn-bottombar-carrinho" class="btn bg-terracotta-500 hover:bg-terracotta-600 text-white border-none px-6 rounded-xl flex items-center gap-2">
-        Finalizar pedido
-        <i data-lucide="arrow-right" class="w-4 h-4 inline-block"></i>
+      <button
+        id="btn-bottombar-carrinho"
+        type="button"
+        class="btn-brand !rounded-xl px-5 py-2.5 text-sm shrink-0"
+      >
+        <span>Finalizar pedido</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </button>
     </div>
   </div>
 
- <!-- Footer -->
-  <footer id="contato" class="mt-auto bg-[#FDFBF7] border-t border-stone-200 text-stone-600" aria-labelledby="footer-title">
+  <!-- RODAPÉ GASTRONÔMICO ESPRESSO (#1F1915) -->
+  <footer id="contato" class="site-footer mt-auto" aria-labelledby="footer-title">
     <h2 id="footer-title" class="sr-only">Informações da La Empanadas</h2>
 
-    <div class="max-w-7xl mx-auto px-4 py-12 md:py-14 grid gap-10 md:grid-cols-3 md:gap-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-14 grid gap-10 md:grid-cols-3 md:gap-12">
 
       <!-- Coluna 1: Marca & Redes -->
       <section aria-label="Sobre a La Empanadas">
-        <img src="assets/js/img/logo-la-empanadas.webp" alt="Logo La Empanadas" width="120" height="55" loading="lazy" decoding="async" class="w-[120px] h-auto">
-        <p class="mt-4 text-sm leading-relaxed max-w-xs">Empanadas argentinas artesanais, assadas diariamente com massa leve e recheios suculentos.</p>
+        <div class="inline-block bg-[#FFFDF9] p-2 rounded-xl">
+          <img src="assets/js/img/logo-la-empanadas.webp" alt="Logo La Empanadas" width="120" height="55" loading="lazy" decoding="async" class="w-[116px] h-auto">
+        </div>
+        <p class="mt-4 text-sm leading-relaxed max-w-xs text-espresso-200">Empanadas argentinas artesanais, assadas diariamente com massa leve e recheios suculentos em Santo André.</p>
 
         <div class="flex items-center gap-3 mt-5">
-          <a href="https://www.instagram.com/laempanadassaltenhas/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da La Empanadas" class="social-link group grid place-items-center w-11 h-11 rounded-full border shadow-sm transition-[transform,box-shadow,border-color] duration-200">
+          <a href="https://www.instagram.com/laempanadassaltenhas/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da La Empanadas" class="social-link">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
           </a>
-          <a href="https://www.tiktok.com/@laempanadas39?_r=1&_t=ZS-9C1GuJvXfwf" target="_blank" rel="noopener noreferrer" aria-label="TikTok da La Empanadas" class="social-link group grid place-items-center w-11 h-11 rounded-full border shadow-sm transition-[transform,box-shadow,border-color] duration-200">
+          <a href="https://www.tiktok.com/@laempanadas39?_r=1&_t=ZS-9C1GuJvXfwf" target="_blank" rel="noopener noreferrer" aria-label="TikTok da La Empanadas" class="social-link">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path d="M19.589 7.113a5.6 5.6 0 0 1-3.258-1.047A5.6 5.6 0 0 1 15.3 2.7h-3.06v12.09a2.96 2.96 0 1 1-2.96-2.96c.29 0 .57.04.83.12V8.84a6.03 6.03 0 1 0 5.15 5.95V8.56a8.63 8.63 0 0 0 4.33 1.16V6.66c0 .2 0 .3-.001.453Z"/></svg>
           </a>
         </div>
@@ -604,131 +1251,219 @@
       <!-- Coluna 2: Horários & Status -->
       <section aria-labelledby="footer-horarios">
         <div class="flex items-center justify-between gap-3">
-          <h3 id="footer-horarios" class="text-xs font-bold uppercase tracking-wider text-stone-800">Horário de funcionamento</h3>
-          <span data-status-funcionamento class="inline-flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+          <h3 id="footer-horarios" class="text-xs font-extrabold uppercase tracking-wider text-white">Horário de funcionamento</h3>
+          <span data-status-funcionamento class="inline-flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
             <span data-status-dot class="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
             <span data-status-texto>Aberto agora</span>
           </span>
         </div>
 
-        <dl class="mt-5 rounded-xl border border-stone-200 bg-white px-4 text-sm shadow-sm">
-          <div class="flex justify-between gap-4 py-3 border-b border-stone-100">
-            <dt>Segunda a quinta</dt>
-            <dd class="font-semibold text-stone-800">18h às 22h</dd>
+        <dl class="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 text-sm">
+          <div class="flex justify-between gap-4 py-3.5 border-b border-white/10">
+            <dt class="text-espresso-200">Segunda a quinta</dt>
+            <dd class="font-bold text-white tabular-nums">18h às 22h</dd>
           </div>
-          <div class="flex justify-between gap-4 py-3">
-            <dt>Sexta a domingo</dt>
-            <dd class="font-semibold text-stone-800">18h às 23h</dd>
+          <div class="flex justify-between gap-4 py-3.5">
+            <dt class="text-espresso-200">Sexta a domingo</dt>
+            <dd class="font-bold text-white tabular-nums">18h às 23h</dd>
           </div>
         </dl>
       </section>
 
       <!-- Coluna 3: Localização & Retirada -->
       <section aria-labelledby="footer-endereco">
-        <h3 id="footer-endereco" class="text-xs font-bold uppercase tracking-wider text-stone-800">Localização &amp; Retirada</h3>
+        <h3 id="footer-endereco" class="text-xs font-extrabold uppercase tracking-wider text-white">Localização &amp; Retirada</h3>
 
-        <address class="not-italic mt-5 text-sm leading-relaxed">
-          <span class="block text-base font-semibold text-stone-800">R. Marina, 474 - Campestre</span>
+        <address class="not-italic mt-5 text-sm leading-relaxed text-espresso-200">
+          <span class="block text-base font-bold text-white">R. Marina, 474 - Campestre</span>
           Santo André - SP · CEP 09070-510
         </address>
-        <p class="mt-1 text-xs text-stone-500">Retirada no local e delivery.</p>
+        <p class="mt-1 text-xs text-espresso-200/80">Retirada no balcão e delivery rápido na região.</p>
 
-        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=R.+Marina,+474+-+Campestre,+Santo+Andr%C3%A9+-+SP+09070-510" target="_blank" rel="noopener noreferrer" class="group mt-5 inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-stone-200 bg-white text-sm font-semibold text-stone-800 shadow-sm transition-[transform,box-shadow,border-color] duration-200 hover:border-terracotta-500 hover:text-terracotta-600 hover:shadow-md">
-          <i data-lucide="map-pin" class="w-4 h-4 inline-block text-terracotta-500" aria-hidden="true"></i>
-          Traçar rota no Google Maps
-          <i data-lucide="arrow-up-right" class="w-4 h-4 inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></i>
+        <a
+          href="https://www.google.com/maps/dir/?api=1&amp;destination=R.+Marina,+474+-+Campestre,+Santo+Andr%C3%A9+-+SP+09070-510"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group mt-5 inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-[#FFFDF9] hover:bg-white text-sm font-bold text-espresso-950 transition-colors"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B83B24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Traçar rota no Google Maps</span>
         </a>
       </section>
     </div>
 
     <!-- Sub-footer -->
-    <div class="footer-sub border-t border-stone-200">
-      <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
+    <div class="site-footer-sub">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs">
         <p class="text-center md:text-left">© <span data-ano-atual>2026</span> La Empanadas. Todos os direitos reservados.</p>
 
         <nav aria-label="Links institucionais">
           <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <li><a href="#faq" class="transition-colors duration-200 hover:text-terracotta-600">Dúvidas Frequentes</a></li>
-            <li><a href="politica.html" class="transition-colors duration-200 hover:text-terracotta-600">Política de Privacidade</a></li>
-            <li><a href="termos.html" class="transition-colors duration-200 hover:text-terracotta-600">Termos de Uso</a></li>
-            <li><a href="exclusao.html" class="transition-colors duration-200 hover:text-terracotta-600">Exclusão de Dados</a></li>
+            <li><a href="#faq" class="inline-flex items-center min-h-[36px] hover:text-white transition-colors">Dúvidas Frequentes</a></li>
+            <li><a href="politica.html" class="inline-flex items-center min-h-[36px] hover:text-white transition-colors">Política de Privacidade</a></li>
+            <li><a href="termos.html" class="inline-flex items-center min-h-[36px] hover:text-white transition-colors">Termos de Uso</a></li>
+            <li><a href="exclusao.html" class="inline-flex items-center min-h-[36px] hover:text-white transition-colors">Exclusão de Dados</a></li>
           </ul>
         </nav>
       </div>
     </div>
   </footer>
-  <dialog id="modal_carrinho" aria-labelledby="carrinho-titulo" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box p-6 bg-white max-w-md">
-      <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-        <h2 id="carrinho-titulo" class="font-bold text-lg text-gray-900 flex items-center gap-2"><i data-lucide="shopping-cart" class="text-terracotta-500 inline-block"></i>Seu Pedido</h2>
-        <button id="btn-fechar-carrinho" class="btn btn-sm btn-circle btn-ghost touch-target" aria-label="Fechar carrinho">✕</button>
+
+  <!-- DRAWER / BOTTOM-SHEET DO CARRINHO -->
+  <dialog id="modal_carrinho" aria-labelledby="carrinho-titulo" class="app-dialog cart-drawer">
+    <div class="cart-drawer-panel">
+      <!-- Topo fixo -->
+      <div class="px-5 py-4 border-b border-espresso-200 flex items-center justify-between gap-3 bg-[#FFFDF9] shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-500 grid place-items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div>
+            <h2 id="carrinho-titulo" class="font-display-accent font-semibold text-lg text-espresso-950 leading-none">Seu Pedido</h2>
+            <p class="text-[11px] text-espresso-600 mt-1">Revise os itens e envie para o WhatsApp</p>
+          </div>
+        </div>
+        <button id="btn-fechar-carrinho" type="button" class="w-11 h-11 rounded-full hover:bg-espresso-100 text-espresso-700 grid place-items-center font-bold cursor-pointer touch-target transition-colors" aria-label="Fechar carrinho">✕</button>
       </div>
 
-      <div id="carrinho-itens-lista" class="py-4 space-y-4 max-h-[250px] overflow-y-auto"></div>
+      <!-- Corpo rolável -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <div id="carrinho-itens-lista" class="space-y-2.5"></div>
 
-      <div class="border-t border-dashed border-gray-200 pt-4 flex justify-between items-center">
-        <span class="font-semibold text-gray-600">Total do Pedido:</span>
-        <span id="modal-total" class="text-2xl font-bold text-terracotta-600 tabular-nums">R$ 0,00</span>
+        <!-- Upsell contextual em 1 toque -->
+        <div id="carrinho-upsell" hidden></div>
+
+        <!-- Bloco de Checkout -->
+        <div id="checkout-section-wrap" class="space-y-4 pt-2 border-t border-espresso-200">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-espresso-700">Subtotal dos itens</span>
+            <span id="modal-total" class="text-2xl font-extrabold text-brand-600 tabular-nums">R$ 0,00</span>
+          </div>
+
+          <form id="checkout-form" class="space-y-3.5">
+            <!-- Toggle Delivery vs Retirada (raios concêntricos rounded-2xl p-1 -> rounded-xl, >= 44px) -->
+            <div>
+              <span class="block text-xs font-extrabold text-espresso-800 mb-1.5">Como prefere receber?</span>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-espresso-100 border border-espresso-200">
+                <button
+                  type="button"
+                  data-modo-entrega="delivery"
+                  aria-pressed="true"
+                  class="min-h-[44px] rounded-xl text-xs font-extrabold bg-espresso-900 text-white shadow-sm transition-colors cursor-pointer"
+                >🛵 Entrega (Delivery)</button>
+                <button
+                  type="button"
+                  data-modo-entrega="retirada"
+                  aria-pressed="false"
+                  class="min-h-[44px] rounded-xl text-xs font-extrabold bg-transparent text-espresso-700 transition-colors cursor-pointer"
+                >🏪 Retirar no local</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-espresso-800 mb-1" for="nome-cliente">Seu Nome</label>
+              <input type="text" id="nome-cliente" placeholder="Como podemos te chamar?" class="app-input" required>
+            </div>
+
+            <!-- Endereço Delivery -->
+            <div id="bloco-endereco-delivery" class="space-y-2.5">
+              <div class="relative">
+                <label class="block text-xs font-extrabold text-espresso-800 mb-1" for="endereco-cliente">Endereço de Entrega ou CEP</label>
+                <div class="relative">
+                  <input
+                    type="text"
+                    id="endereco-cliente"
+                    placeholder="Digite rua e número ou CEP (ex: 09070-510)..."
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="endereco-sugestoes"
+                    class="app-input pr-9"
+                    required
+                  >
+                  <span id="endereco-loading" hidden class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-espresso-300 border-t-brand-500 animate-spin pointer-events-none" aria-hidden="true"></span>
+                </div>
+                <ul
+                  id="endereco-sugestoes"
+                  role="listbox"
+                  hidden
+                  aria-label="Sugestões de endereço"
+                  class="address-suggestions mt-1.5 max-h-56 overflow-y-auto divide-y divide-espresso-200/70"
+                ></ul>
+                <p id="dica-numero-endereco" hidden class="text-xs font-semibold text-oven-600 mt-1">Digite o número do imóvel para concluir o endereço.</p>
+                <p id="erro-endereco-cliente" hidden class="text-xs font-bold text-brand-600 mt-1">Informe seu endereço de entrega ou escolha Retirar no local.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-espresso-700 mb-1" for="complemento-cliente">Complemento / Observações <span class="font-normal text-espresso-500">(opcional)</span></label>
+                <input type="text" id="complemento-cliente" placeholder="Apto, bloco, ponto de referência ou troco..." class="app-input">
+              </div>
+            </div>
+
+            <!-- Info Retirada -->
+            <div id="bloco-endereco-retirada" hidden class="rounded-xl bg-oven-50 border border-oven-100 p-3 text-xs text-espresso-900">
+              <p class="font-extrabold">Retirada na loja (sem taxa de entrega)</p>
+              <p class="mt-0.5 text-espresso-700">R. Marina, 474 - Campestre, Santo André - SP</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-espresso-800 mb-1" for="pagamento-cliente">Forma de Pagamento</label>
+              <select id="pagamento-cliente" class="app-select" required>
+                <option value="Pix">Pix (confirmação mais rápida)</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Cartão de Débito">Cartão de Débito (na entrega)</option>
+                <option value="Dinheiro">Dinheiro (na entrega)</option>
+              </select>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="btn-whatsapp w-full py-3.5 text-base">
+                <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+                <span>Enviar Pedido via WhatsApp</span>
+              </button>
+              <p class="text-[11px] text-center text-espresso-600 mt-2">Você revisa e confirma tudo direto com nossa equipe no WhatsApp.</p>
+            </div>
+          </form>
+        </div>
       </div>
-
-      <p class="text-xs text-gray-500 bg-orange-50 border border-orange-100 rounded-lg p-3 mt-4">Seu pedido será enviado para o WhatsApp para confirmação e finalização.</p>
-
-      <form id="checkout-form" class="mt-4 space-y-3">
-        <div class="form-control">
-          <label class="label py-1" for="nome-cliente"><span class="label-text font-semibold text-gray-700 text-xs">Seu Nome</span></label>
-          <input type="text" id="nome-cliente" placeholder="Como te chamamos?" class="input input-bordered input-sm w-full focus:outline-terracotta-500 bg-gray-50 border-gray-200" required>
-        </div>
-
-        <div class="form-control">
-          <label class="label py-1" for="endereco-cliente"><span class="label-text font-semibold text-gray-700 text-xs">Endereço de Entrega</span></label>
-          <gmp-place-autocomplete 
-            id="endereco-cliente" 
-            placeholder="Digite a rua, número e cidade..." 
-            requested-region="BR"
-            class="w-full text-sm bg-gray-50 border-gray-200"
-            style="border: 1px solid #e5e7eb; padding: 0.4rem 0.75rem; border-radius: 0.5rem;"
-            required
-          ></gmp-place-autocomplete>
-        </div>
-
-        <div class="form-control">
-          <label class="label py-1" for="pagamento-cliente"><span class="label-text font-semibold text-gray-700 text-xs">Forma de Pagamento</span></label>
-          <p class="text-[11px] text-gray-500 mb-1">Pix é a forma mais rápida para finalizar o pedido.</p>
-          <select id="pagamento-cliente" class="select select-bordered select-sm w-full bg-gray-50 border-gray-200" required>
-            <option value="Pix">Pix</option>
-            <option value="Cartão de Crédito">Cartão de Crédito</option>
-            <option value="Dinheiro">Dinheiro (na entrega)</option>
-          </select>
-        </div>
-
-        <div class="modal-action mt-6">
-          <button type="submit" class="btn bg-green-600 hover:bg-green-700 text-white border-none w-full py-3 rounded-xl flex items-center justify-center gap-2">
-            <i data-lucide="send" class="w-5 h-5 inline-block"></i>
-            Enviar Pedido via WhatsApp
-          </button>
-        </div>
-      </form>
     </div>
   </dialog>
 
-  <dialog id="modal_configurador_combo" aria-labelledby="combo-config-titulo" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box p-6 bg-white max-w-md">
-      <div class="flex items-start justify-between gap-4 border-b border-orange-100 pb-4">
-        <div>
-          <p class="text-xs font-semibold text-terracotta-600">Monte seu combo</p>
-          <h2 id="combo-config-titulo" class="font-bold text-lg text-gray-900 mt-1">Escolha seus sabores</h2>
-          <p class="text-xs text-gray-600 mt-1">Você pode repetir sabores.</p>
+  <!-- MODAL VISUAL CONFIGURADOR DE COMBOS -->
+  <dialog id="modal_configurador_combo" aria-labelledby="combo-config-titulo" class="app-dialog combo-dialog">
+    <div class="combo-dialog-panel">
+      <!-- Cabeçalho com foto e progresso -->
+      <div class="px-5 pt-4 pb-3.5 border-b border-espresso-200 bg-[#FFFDF9] shrink-0 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="combo-config-foto" src="assets/js/img/empanadas_combo_4.webp" alt="Combo" width="52" height="52" class="photo-thumb w-13 h-13 rounded-xl object-cover bg-espresso-100 shrink-0">
+            <div class="min-w-0">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Monte seu combo</span>
+              <h2 id="combo-config-titulo" class="font-display-accent font-semibold text-base sm:text-lg text-espresso-950 leading-snug truncate">Escolha seus sabores</h2>
+              <p id="combo-config-subtitulo" class="text-xs text-espresso-600 mt-0.5 tabular-nums">Você pode repetir seus sabores favoritos</p>
+            </div>
+          </div>
+          <button id="btn-cancelar-combo" type="button" class="w-11 h-11 rounded-full hover:bg-espresso-100 text-espresso-700 grid place-items-center font-bold shrink-0 cursor-pointer touch-target transition-colors" aria-label="Fechar escolha de sabores">✕</button>
         </div>
-        <button id="btn-cancelar-combo" type="button" class="btn btn-sm btn-circle btn-ghost touch-target" aria-label="Fechar escolha de sabores">✕</button>
+
+        <!-- Barra de Progresso -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs min-h-[28px]">
+            <span id="combo-config-contador" class="font-extrabold text-brand-600 tabular-nums">0 de 4 escolhidas</span>
+            <button type="button" id="btn-limpar-combo" hidden class="min-h-[36px] px-2 text-xs font-bold text-espresso-600 hover:text-brand-600 underline cursor-pointer">Limpar seleção</button>
+          </div>
+          <div class="w-full h-2 rounded-full bg-espresso-100 overflow-hidden">
+            <div id="combo-progress-bar" class="h-full bg-brand-500 rounded-full transition-[width,background-color] duration-200" style="width: 0%"></div>
+          </div>
+        </div>
       </div>
-      <form id="combo-config-form" class="mt-5 space-y-3">
-        <div id="combo-sabores-lista" class="space-y-3"></div>
-        <div class="flex items-center justify-between gap-4 rounded-xl bg-orange-50 px-4 py-3 text-sm">
-          <span class="font-semibold text-stone-800">Sabores escolhidos</span>
-          <span id="combo-config-contador" class="font-bold text-terracotta-700">0 de 0 escolhidas</span>
-        </div>
-        <div class="modal-action mt-5">
-          <button type="submit" class="btn bg-terracotta-500 hover:bg-terracotta-600 text-white border-none w-full rounded-xl disabled:bg-stone-300 disabled:text-stone-500" disabled>Adicionar ao pedido</button>
+
+      <!-- Formulário com Lista Visual de Sabores + Botão Fixo -->
+      <form id="combo-config-form" class="flex-1 flex flex-col min-h-0">
+        <div id="combo-sabores-lista" class="flex-1 overflow-y-auto px-5 py-4 space-y-5"></div>
+
+        <div class="px-5 py-3.5 border-t border-espresso-200 bg-[#FFFDF9] shrink-0">
+          <button type="submit" class="btn-brand w-full py-3.5 text-sm sm:text-base tabular-nums" disabled>Adicionar ao pedido</button>
         </div>
       </form>
     </div>
@@ -737,7 +1472,7 @@
   <!-- Script principal da aplicação -->
   <script src="assets/js/script.js" defer></script>
 
-  <!-- Rastreamento com carregamento inteligente após interação/carregamento (Economiza FCP/TBT) -->
+  <!-- Rastreamento com carregamento inteligente após interação/carregamento -->
   <script>
     function loadAnalytics() {
       if (window.analyticsLoaded) return;
@@ -770,7 +1505,6 @@
       fbq('track', 'PageView');
     }
 
-    // Dispara após carregamento completo ou na primeira interação do usuário (touch/scroll/click)
     ['touchstart', 'scroll', 'mousemove', 'click'].forEach(event => {
       window.addEventListener(event, loadAnalytics, { once: true, passive: true });
     });

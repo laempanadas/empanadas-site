@@ -14,14 +14,14 @@ class Page(HTMLParser):
 class Anchors(unittest.TestCase):
  def test_all_internal_anchors(self):
   files=[*ROOT.glob('*.html'),*ROOT.glob('produtos/*.html')]
-  pages={p:Page(p.read_text()) for p in files if p.name!='produto-template.html'}
+  pages={p:Page(p.read_text(encoding='utf-8')) for p in files if p.name!='produto-template.html'}
   failures=set();checked=0
   for path,page in pages.items():
    for link in page.links:
-    u=urlsplit(urljoin('https://www.laempanadas.com.br/'+str(path.relative_to(ROOT)),link))
+    u=urlsplit(urljoin('https://www.laempanadas.com.br/'+path.relative_to(ROOT).as_posix(),link))
     if u.hostname not in ('www.laempanadas.com.br','laempanadas.com.br') or not u.fragment:continue
     target=ROOT/(unquote(u.path).lstrip('/') or 'index.html');checked+=1
-    if target not in pages or unquote(u.fragment) not in pages[target].ids:failures.add((str(path.relative_to(ROOT)),link))
+    if target not in pages or unquote(u.fragment) not in pages[target].ids:failures.add((path.relative_to(ROOT).as_posix(),link))
   self.assertEqual(sorted(failures),[],str(sorted(failures)[:15]))
   print('Checked internal anchors:',checked)
 if __name__=='__main__':unittest.main(verbosity=2)

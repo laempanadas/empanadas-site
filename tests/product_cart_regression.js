@@ -61,4 +61,40 @@ vm.runInContext(fs.readFileSync('assets/js/script.js','utf8'),context);
     assert.match(containers[item.id].innerHTML, /Adicionar/);
   }
   console.log('PASS: all category states/visibility, catalog add/remove/totals, regenerated controls and product delegation');
+
+  // Address autocomplete formatting, house-number preservation, and Google Places service mock
+  assert.equal(context.extrairNumeroDigitadoEndereco('Rua Marina, 474'), '474');
+  assert.equal(context.extrairNumeroDigitadoEndereco('09070-510 125B'), '125B');
+  const formatadoComNum = context.formatarSugestaoComNumero(
+    { titulo: 'Rua Marina', subtitulo: 'Campestre, Santo André - SP · CEP 09070-510', logradouro: 'Rua Marina', temNumero: false },
+    '474'
+  );
+  assert.equal(formatadoComNum.valor, 'Rua Marina, 474 - Campestre, Santo André - SP');
+  assert.equal(formatadoComNum.faltaNumero, false);
+
+  const formatadoSemNum = context.formatarSugestaoComNumero(
+    { titulo: 'Rua Marina', subtitulo: 'Campestre, Santo André - SP', logradouro: 'Rua Marina', temNumero: false },
+    ''
+  );
+  assert.equal(formatadoSemNum.faltaNumero, true);
+  assert.equal(formatadoSemNum.cursorPos, 'Rua Marina, '.length);
+
+  context.google = {
+    maps: {
+      places: {
+        AutocompleteService: class {
+          getPlacePredictions(opts, cb) {
+            cb([{
+              description: 'Rua Marina, 474 - Campestre, Santo André - SP, Brasil',
+              structured_formatting: { main_text: 'Rua Marina, 474', secondary_text: 'Campestre, Santo André - SP, Brasil' }
+            }], 'OK');
+          }
+        }
+      }
+    }
+  };
+  const gPreds = await context.consultarGooglePlacesSugestoes('Rua Marina 474');
+  assert.equal(gPreds.length, 1);
+  assert.equal(gPreds[0].completo, 'Rua Marina, 474 - Campestre, Santo André - SP');
+  console.log('PASS: address autocomplete Google Places predictions and house-number formatting');
 })().catch(e=>{console.error(e);process.exitCode=1;});
