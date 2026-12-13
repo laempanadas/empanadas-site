@@ -42,13 +42,13 @@ class SEO(unittest.TestCase):
 
     def test_local_identity(self):
         for root in (ROOT, self.generated):
-            home = (root / 'index.html').read_text()
+            home = (root / 'index.html').read_text(encoding='utf-8')
             self.assertIn('<title>La Empanadas | Empanadas Argentinas em Santo André</title>', home)
             for field in ('og:title', 'twitter:title'):
                 self.assertRegex(home, field + r'" content="[^"]*Santo André')
             for page in pages(root):
                 with self.subTest(page=str(page)):
-                    text = page.read_text()
+                    text = page.read_text(encoding='utf-8')
                     restaurant = next(n for n in nodes(text) if n['@type'] == 'Restaurant')
                     self.assertEqual(restaurant.get('@id'), HOST + '/#restaurant')
                     self.assertEqual(restaurant.get('logo'), HOST + '/assets/js/img/logo-la-empanadas.webp')
@@ -65,7 +65,7 @@ class SEO(unittest.TestCase):
         expected = {day: ('18:00', '22:00' if day in ('Monday', 'Tuesday', 'Wednesday', 'Thursday') else '23:00') for day in ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')}
         for root in (ROOT, self.generated):
             for page in pages(root):
-                text = page.read_text()
+                text = page.read_text(encoding='utf-8')
                 with self.subTest(page=str(page)):
                     restaurant = next(n for n in nodes(text) if n['@type'] == 'Restaurant')
                     actual = {d: (h['opens'], h['closes']) for h in restaurant['openingHoursSpecification'] for d in h['dayOfWeek']}

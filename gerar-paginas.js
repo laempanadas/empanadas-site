@@ -120,7 +120,7 @@ async function main() {
   sitemap += '  </url>\n';
   for (const u of urls) {
     sitemap += '  <url>\n';
-    sitemap += '    <loc>' + u.url + '</loc>\n';
+    sitemap += '    <loc>' + encodeURI(u.url) + '</loc>\n';
     sitemap += '    <lastmod>' + u.lastmod + '</lastmod>\n';
     sitemap += '    <changefreq>' + u.changefreq + '</changefreq>\n';
     sitemap += '    <priority>' + u.priority + '</priority>\n';

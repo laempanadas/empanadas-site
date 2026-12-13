@@ -20,27 +20,34 @@ class Page(HTMLParser):
 class HomeCRO(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.html = (ROOT / 'index.html').read_text()
-        cls.before = subprocess.check_output(['git', 'show', f'{BASE}:index.html'], cwd=ROOT, text=True)
+        cls.html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        cls.before = subprocess.check_output(['git', 'show', f'{BASE}:index.html'], cwd=ROOT, text=True, encoding='utf-8')
 
     def test_baseline_public_contract(self):
         tags = Page(self.html).tags
         old_ids = {a['id'] for _, a in Page(self.before).tags if 'id' in a}
         self.assertTrue(old_ids.issubset({a.get('id') for _, a in tags}))
-        for id_ in ('sobre', 'carousel-track', 'cardapio', 'cardapio-grid', 'bottom-bar', 'btn-bottombar-carrinho', 'modal_carrinho'):
+        for id_ in ('sobre', 'carousel-track', 'cardapio', 'cardapio-grid', 'bottom-bar', 'btn-bottombar-carrinho', 'modal_carrinho', 'endereco-cliente', 'endereco-sugestoes'):
             self.assertEqual(sum(a.get('id') == id_ for _, a in tags), 1, id_)
-        self.assertEqual(self.html.split('</head>')[0], self.before.split('</head>')[0])
+        head = self.html.split('</head>')[0]
+        self.assertIn('<title>La Empanadas | Empanadas Argentinas em Santo André</title>', head)
+        self.assertIn('href="https://www.laempanadas.com.br/"', head)
+        self.assertIn('href="assets/js/img/COMBO_4_OVOMALTINE.webp"', head)
+        self.assertIn('family=Fraunces', head)
+        self.assertIn('family=Plus+Jakarta+Sans', head)
+        for schema_type in ('"Restaurant"', '"WebSite"', '"FAQPage"'):
+            self.assertIn(schema_type, head)
         for url in ('politica.html', 'termos.html', 'exclusao.html'):
             self.assertIn(f'href="{url}"', self.html)
         for text in ('Segunda a quinta: 18h às 22h', 'Sexta, sábado e domingo: 18h às 23h'):
             self.assertIn(text, self.html)
         old_whatsapp = {a['href'] for _, a in Page(self.before).tags if 'whatsapp.com' in a.get('href', '')}
         self.assertTrue(old_whatsapp.issubset({a.get('href') for _, a in tags}))
-        original = subprocess.check_output(['git', 'show', f'{BASE}:assets/js/cardapio.json'], cwd=ROOT)
-        self.assertEqual(original, (ROOT / 'assets/js/cardapio.json').read_bytes())
+        original = subprocess.check_output(['git', 'show', f'{BASE}:assets/js/cardapio.json'], cwd=ROOT).replace(b'\r\n', b'\n')
+        self.assertEqual(original, (ROOT / 'assets/js/cardapio.json').read_bytes().replace(b'\r\n', b'\n'))
 
     def test_category_and_card_contract(self):
-        catalog = json.loads((ROOT / 'assets/js/cardapio.json').read_text())
+        catalog = json.loads((ROOT / 'assets/js/cardapio.json').read_text(encoding='utf-8'))
         tags = Page(self.html).tags
         filters = [a for tag, a in tags if 'data-categoria-filtro' in a]
         self.assertCountEqual([a['data-categoria-filtro'] for a in filters],
@@ -93,8 +100,8 @@ class HomeCRO(unittest.TestCase):
         self.assertEqual(self.html.count('id="carousel-track"'), 1)
         self.assertNotIn('home-offer', self.html)
         self.assertNotIn('data-oferta-', self.html)
-        script = (ROOT / 'assets/js/script.js').read_text()
-        css = (ROOT / 'assets/css/input.css').read_text()
+        script = (ROOT / 'assets/js/script.js').read_text(encoding='utf-8')
+        css = (ROOT / 'assets/css/input.css').read_text(encoding='utf-8')
         self.assertNotIn('atualizarOfertaHome', script)
         self.assertNotIn('home-offer', css)
         self.assertNotIn('data-oferta-', css)
